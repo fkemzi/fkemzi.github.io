@@ -1,0 +1,302 @@
+---
+title: "DeepSeek V4 预览版发布：开源大模型迈入百万上下文普惠时代"
+date: "04/24/2026"
+frontmatter: "深度求索于2026年4月24日正式发布DeepSeek-V4预览版，百万级token超长上下文全系标配，Agent能力比肩顶级闭源模型，开源大模型再创新里程碑。"
+tags: ["AI", "大模型", "DeepSeek", "开源"]
+image: "../assets/images/deepseek-v4-1777024471034.jpg"
+---
+
+import Callout from '../components/ui/Callout.astro';
+import Divider from '../components/ui/Divider.astro';
+import Quote from '../components/ui/Quote.astro';
+import Figure from '../components/ui/Figure.astro';
+import Steps from '../components/ui/Steps.astro';
+import Tabs from '../components/ui/Tabs.astro';
+import TabItem from '../components/ui/TabItem.astro';
+
+<Callout type="info" title="重要更新">
+DeepSeek（深度求索）于2026年4月24日11时正式发布并开源新一代大模型DeepSeek-V4预览版，同步上线官网、官方App及API服务，标志着开源大模型正式迈入百万上下文普惠时代。
+</Callout>
+
+<Divider />
+
+## 一、发布概览：双版本策略，精准覆盖全场景
+
+DeepSeek-V4采用MoE（混合专家）架构，推出两大差异化版本：
+
+| 版本 | 总参数量 | 激活参数 | 核心定位 |
+|------|---------|---------|---------|
+| **V4-Pro** | 1.6T | 49B | 极致性能，对标国际顶尖闭源模型 |
+| **V4-Flash** | 284B | 13B | 极致性价比，低延迟高吞吐 |
+
+<Steps>
+  <div>
+    ### DeepSeek-V4-Pro（旗舰版）
+
+    **参数规模**：约1.6万亿总参数，激活49B参数
+
+    **核心定位**：性能比肩顶级闭源模型，专注复杂逻辑推理与深度思考任务
+
+    **评测表现**：
+    - 数学、STEM及竞赛级代码评测超越所有已公开开源模型
+    - 世界知识评测大幅领先开源模型，仅稍逊于 Google Gemini
+    - Agentic Coding能力达开源最佳水平
+  </div>
+  <div>
+    ### DeepSeek-V4-Flash（高效版）
+
+    **参数规模**：约2840亿总参数，激活13B参数
+
+    **核心定位**：极致性价比与高吞吐量，兼顾速度与成本
+
+    **性能特点**：
+    - 推理速度提升显著，显存占用大幅降低
+    - 简单任务表现与Pro版旗鼓相当
+    - 适合轻量场景和高频调用
+  </div>
+</Steps>
+
+<Divider />
+
+## 二、核心突破：三大维度实现跨越式升级
+
+<Quote author="DeepSeek官方" title="技术突破">
+开创了一种全新的注意力机制，在token维度进行压缩，结合DSA稀疏注意力，实现全球领先的长上下文能力，同时大幅降低对计算和显存的需求。
+</Quote>
+
+### 2.1 百万上下文成为全系标配
+
+这是本次发布最引人注目的技术突破。1M tokens（约100万字）超长上下文成为DeepSeek所有官方服务的标配，得益于两项核心创新：
+
+<Tabs tabs={['DSA稀疏注意力', '双版本策略']}>
+  <TabItem>
+    **DeepSeek Sparse Attention（DSA）**在token维度进行压缩，相比传统长上下文方法，大幅降低了计算量与显存需求。使得百万级上下文从"高端选配"变为"普惠标配"。
+  </TabItem>
+  <TabItem>
+    **V4-Pro旗舰版**聚焦顶尖推理与Agent能力，**V4-Flash经济版**主打低延迟与高性价比。两个版本全部支持1M上下文，输出长度最大支持384K tokens。
+  </TabItem>
+</Tabs>
+
+### 2.2 Agent能力专项优化，领跑开源
+
+DeepSeek-V4针对主流Agent产品进行了深度适配和优化：
+
+- **代码生成**：深度适配 Claude Code、OpenCode、CodeBuddy 等主流产品
+- **reasoning_effort 参数**：支持动态调节思考强度（high/max），灵活切换快速响应与深度推理
+- **工具调用**：全面支持 Tool Calls、JSON 输出、对话前缀续写（Beta）
+- **评测表现**：Agentic Coding能力达开源最佳水平，优于 Claude Sonnet 4.5，接近 GPT-4o 非思考模式
+
+<Callout type="tip" title="使用建议">
+对于复杂的Agent场景，官方建议使用思考模式并将强度设置为max。日常轻量任务使用Flash版即可获得流畅体验。
+</Callout>
+
+### 2.3 推理性能全面跃升，比肩顶级闭源
+
+依托自研DSA稀疏注意力机制与强化学习推理引擎，DeepSeek-V4在多项权威评测中实现突破：
+
+| 评测领域 | 表现 |
+|---------|------|
+| 数学推理（MATH） | 超越所有已公开开源模型，达到世界顶级水平 |
+| STEM竞赛 | 超越所有已公开开源模型 |
+| 代码生成（HumanEval） | 达到开源模型最高水平 |
+| 世界知识储备 | 大幅领先开源模型，仅次于 Gemini-Pro-3.1 |
+
+<Divider />
+
+## 三、技术架构：Sparse-Dense 混合注意力
+
+DeepSeek-V4采用革命性的稀疏-密集混合注意力机制：
+
+<Steps>
+  <div>
+    ### DSA稀疏注意力
+
+    专注于让模型生成更优质的答案，通过token维度压缩实现高效计算。
+  </div>
+  <div>
+    ### NSA（Native Sparse Attention）
+
+    确保处理超长文本时速度更快、成本更低。
+  </div>
+  <div>
+    ### Mega MoE + Hyper-Connection
+
+    使用全新的 Megamerge MoE 架构和 Hyper-Connection 技术，优化模型内部信息流动。
+  </div>
+  <div>
+    ### 华为昇腾深度适配
+
+    深度适配华为昇腾（Ascend）芯片，完成从CUDA到CANN的生态迁移，实现FP4量化精度的深度优化。
+  </div>
+</Steps>
+
+<Divider />
+
+## 四、部署与接入：全渠道开放
+
+### 4.1 云端服务
+
+- **官网**：chat.deepseek.com 直接体验
+- **官方App**：移动端随时使用
+- **API服务**：同步更新，修改model_name即可调用
+
+```python
+# 调用示例
+import openai
+
+client = openai.OpenAI(
+    api_key="your-api-key",
+    base_url="https://api.deepseek.com"
+)
+
+# V4-Pro 旗舰版
+response = client.chat.completions.create(
+    model="deepseek-v4-pro",
+    messages=[{"role": "user", "content": "Hello!"}]
+)
+
+# V4-Flash 高效版
+response = client.chat.completions.create(
+    model="deepseek-v4-flash",
+    messages=[{"role": "user", "content": "Hello!"}]
+)
+```
+
+### 4.2 私有化部署
+
+提供容器化解决方案，支持GPU/TPU集群部署，适配华为昇腾等国产算力平台。
+
+### 4.3 开源社区
+
+- **Hugging Face**：[https://huggingface.co/collections/deepseek-ai/deepseek-v4-66293d8431539f5081666139](https://huggingface.co/collections/deepseek-ai/deepseek-v4-66293d8431539f5081666139)
+- **魔搭社区（ModelScope）**：同步开源
+
+<Callout type="warning" title="API迁移提醒">
+旧版API接口模型名 `deepseek-chat` 和 `deepseek-reasoner` 将于 **2026年7月24日** 正式停用，请提前切换至新模型名。
+</Callout>
+
+<Divider />
+
+## 五、与国内主流模型横向对比
+
+2026年4月，国产大模型迎来最卷时刻——阿里Qwen 3.6、DeepSeek V4、智谱GLM-5.1、Kimi 2.0、文心一言4.0同场竞技。根据第三方权威评测数据，DeepSeek V4在多个维度实现领先。
+
+### 5.1 国产大模型综合排行（2026年Q2）
+
+根据中国电子学会《2026年AIGC产业发展白皮书》评测数据：
+
+| 排名 | 模型 | 厂商 | 核心优势 |
+|------|------|------|---------|
+| 🥇 1 | 通义千问 Qwen 3.5-Max | 阿里 | 中文理解第一，电商/办公场景适配度95% |
+| 🥈 2 | **DeepSeek V4** | 深度求索 | 代码生成、数理计算最强，研发场景应用率48% |
+| 🥉 3 | Kimi 2.0 | 月之暗面 | 长上下文处理，多模态交互 |
+| 4 | 文心一言 4.0 | 百度 | PPT生成、图文排版能力突出 |
+| 5 | 智谱 GLM-4.5 | 智谱AI | Agent能力、长文本理解表现均衡 |
+
+<Callout type="tip" title="行业定位">
+DeepSeek V4以代码生成和数理计算为核心差异化优势，深受科技企业青睐，研发场景应用率高达48%，稳居国产第二。
+</Callout>
+
+### 5.2 核心性能指标对比
+
+#### 编码能力（SWE-bench Verified）
+
+| 模型 | 评测得分 | 备注 |
+|------|---------|------|
+| **DeepSeek V4** | **83.7%** | 开源模型最高 |
+| 智谱 GLM-5.1 | 78% | 长周期Agent任务最强 |
+| 通义千问 Qwen 3.6 | 73.4% | 性价比最优，3B激活参数 |
+| Llama 4 Maverick | ~65% | 商业受限 |
+| Kimi 2.0 | - | 侧重长文本而非代码 |
+
+#### 数学推理（AIME 2026）
+
+| 模型 | 评测得分 |
+|------|---------|
+| **DeepSeek V4** | **99.4%** |
+| 智谱 GLM-5.1 | 95.3% |
+| 通义千问 Qwen 3.6 | 92.7% |
+| 文心一言 4.0 | ~90% |
+| Kimi 2.0 | ~88% |
+
+#### 上下文窗口对比
+
+| 模型 | 上下文窗口 | 最大输出 |
+|------|----------|---------|
+| **DeepSeek V4** | **1M（100万）** | 384K |
+| 通义千问 Qwen 3.6 | 262K（可扩展至1M） | 65K |
+| 智谱 GLM-5.1 | 200K | - |
+| 文心一言 4.0 | 260K | - |
+| Kimi 2.0 | 200K+ | - |
+
+<Callout type="info" title="关键发现">
+DeepSeek V4 是唯一将 1M 上下文作为全系标配的国产模型，同时在数学推理和代码生成两个维度实现断层领先。
+</Callout>
+
+### 5.3 API价格对比
+
+| 模型 | 输入价格（元/千tokens） | 输出价格（元/千tokens） | 性价比定位 |
+|------|------------------------|------------------------|-----------|
+| **DeepSeek V4-Flash** | **0.1** | **0.5** | 超高性价比 |
+| DeepSeek V4-Pro | 2 | 8 | 高端旗舰 |
+| 通义千问 Qwen 3.6 | 0.5 | 1.5 | 中高端 |
+| 智谱 GLM-4.5 | 1 | 3 | 中端 |
+| 文心一言 4.0 | 2 | 8 | 高端 |
+| Kimi 2.0 | 1.5 | 5 | 中高端 |
+
+<Callout type="warning" title="成本优势">
+DeepSeek V4-Flash 以极低的API价格提供旗舰级性能，对于高频调用场景（如客服、知识库问答）极具吸引力。
+</Callout>
+
+### 5.4 自建部署成本对比
+
+| 模型 | FP16显存需求 | INT4量化显存 | 最低GPU配置 |
+|------|-------------|-------------|------------|
+| 通义千问 Qwen 3.6-35B | ~70GB | ~18GB | 1× RTX 4090 |
+| **DeepSeek V4** | ~2TB | ~500GB | 16× H100 80GB |
+| 智谱 GLM-5.1 | ~1.5TB | ~380GB | 8× H100 80GB |
+| 文心一言 4.0 | ~1TB | ~250GB | 8× A100 80GB |
+
+<Quote author="部署建议" title="选择指南">
+- **个人开发者/小团队**：选择 Qwen 3.6-35B，单卡4090即可运行
+- **中小企业**：选择 DeepSeek V4-Flash，通过API调用成本最优
+- **大型企业**：可考虑 V4-Pro 私有化部署，配合昇腾芯片实现完全国产化
+</Quote>
+
+<Divider />
+
+## 六、行业影响与意义
+
+### 6.1 百万上下文普惠化
+
+首次将1M tokens超长上下文作为全系标配，打破长文本处理技术壁垒，让用户可以一次性处理：
+
+- 整部长篇小说
+- 百万字技术文档
+- 完整代码仓库
+
+### 6.2 开源模型新高度
+
+证明开源模型在核心指标上可全面逼近并局部赶超顶级闭源模型，重新定义开源大模型的能力边界。在SWE-bench Verified评测中，DeepSeek V4以83.7%的得分登顶开源代码生成榜首。
+
+### 6.3 算力效率革命
+
+DSA稀疏注意力技术大幅降低计算资源需求，推理速度提升2倍，延迟下降65%，长文本处理算力与显存需求降低70%+。
+
+### 6.4 国产算力生态共建
+
+深度适配华为昇腾芯片，完成从CUDA到CANN的生态迁移，实现FP4量化精度的深度优化，为国产AI算力生态发展提供重要支撑。
+
+<Divider />
+
+## 七、后续规划
+
+DeepSeek官方表示，预览版发布后将根据用户反馈持续优化，计划在2026年Q3推出正式版，进一步提升性能、扩展功能，并构建更完善的开发者生态。
+
+<Quote author="行业观察" title="展望">
+从V3到V4，DeepSeek用硬核技术突破实现从"追赶"到"比肩"的跨越。这一次，DeepSeek把"普惠"二字写进了产品的每一处设计，让顶尖AI能力触手可及。
+</Quote>
+
+<Callout type="note">
+本文内容基于2026年4月24日DeepSeek官方发布信息整理，核心技术细节请以官方技术报告为准。
+</Callout>

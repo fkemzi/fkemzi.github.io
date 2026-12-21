@@ -1,0 +1,654 @@
+---
+import "../styles/global.css";
+import { Moon, Sun, Search, Github, Menu, X } from "@lucide/astro";
+import { ClientRouter } from "astro:transitions";
+import { site } from "@/data/portfolio";
+
+interface Props {
+    title?: string;
+    description?: string;
+    type?: string;
+    image?: string;
+}
+
+const {
+    title = "马钰 — 产品研发经理",
+    description = "马钰的笔记：云计算、AI 应用、项目管理与职业复盘。",
+    type = "website",
+    image,
+} = Astro.props;
+
+const canonicalURL = new URL(
+    Astro.url.pathname,
+    Astro.site || Astro.url.origin,
+);
+
+const normalize = (p: string) => p.replace(/\/+$/, "") || "/";
+
+const isOnCurrentPath = (path: string) => {
+    return normalize(Astro.url.pathname) === normalize(path);
+};
+---
+
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width" />
+        <meta name="description" content={description} />
+        <ClientRouter />
+        <link rel="sitemap" href="/sitemap-index.xml" />
+        <link rel="canonical" href={canonicalURL.href} />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="shortcut icon" type="image/png" href="/favicon.png" />
+        <link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin />
+
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonicalURL.href} />
+        <meta property="og:type" content={type} />
+        {
+            image && (
+                <meta
+                    property="og:image"
+                    content={
+                        new URL(image, Astro.site || Astro.url.origin).href
+                    }
+                />
+            )
+        }
+        {
+            image && (
+                <meta
+                    name="twitter:image"
+                    content={
+                        new URL(image, Astro.site || Astro.url.origin).href
+                    }
+                />
+            )
+        }
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+
+        <meta name="generator" content={Astro.generator} />
+        <title>{title}</title>
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="马钰的笔记"
+            href={new URL("feed.xml", Astro.url.origin)}
+        />
+        <script is:inline>
+            const setDarkMode = () => {
+                const theme = (() => {
+                    if (
+                        typeof localStorage !== "undefined" &&
+                        localStorage.getItem("theme")
+                    ) {
+                        return localStorage.getItem("theme");
+                    }
+                    if (
+                        window.matchMedia("(prefers-color-scheme: dark)")
+                            .matches
+                    ) {
+                        return "dark";
+                    }
+                    return "light";
+                })();
+                if (theme === "light") {
+                    document.documentElement.classList.remove("dark");
+                } else {
+                    document.documentElement.classList.add("dark");
+                }
+            };
+            setDarkMode();
+            document.addEventListener("astro:after-swap", setDarkMode);
+        </script>
+    </head>
+    <body class="overflow-x-hidden">
+        <nav class="px-4 sm:px-5 py-4 sm:py-5 flex justify-between items-center sticky top-0 z-40 bg-background/80 backdrop-blur-md max-w-[75rem] mx-auto">
+            <a href="/" class="flex items-center gap-2" aria-label="马钰 — 返回作品集首页">
+                <span class="inline-grid h-7 w-7 place-items-center rounded-lg bg-primary text-[13px] font-bold text-primary-foreground">M</span>
+                <span class="font-bold text-lg tracking-tight">马钰</span>
+            </a>
+
+            <ul class="hidden md:flex items-center gap-4">
+                <li>
+                    <a href="/" class={isOnCurrentPath("/") ? "active" : ""}
+                        ><span class={isOnCurrentPath("/") ? "" : "nav-link"}
+                            >概览</span
+                        ></a
+                    >
+                </li>
+                <li>
+                    <a href="/posts" class={isOnCurrentPath("/posts") ? "active" : ""}
+                        ><span class={isOnCurrentPath("/posts") ? "" : "nav-link"}
+                            >文章</span
+                        ></a
+                    >
+                </li>
+                <li>
+                    <a href="/archive" class={isOnCurrentPath("/archive") ? "active" : ""}
+                        ><span class={isOnCurrentPath("/archive") ? "" : "nav-link"}
+                            >归档</span
+                        ></a
+                    >
+                </li>
+                <li>
+                    <a href="/tags" class={isOnCurrentPath("/tags") ? "active" : ""}
+                        ><span class={isOnCurrentPath("/tags") ? "" : "nav-link"}
+                            >标签</span
+                        ></a
+                    >
+                </li>
+                <li>
+                    <a href="/#contact"><span class="nav-link">联系</span></a>
+                </li>
+                <li>
+                    <button
+                        id="theme-toggle"
+                        type="button"
+                        aria-label="切换深色模式"
+                        class="flex items-center p-1 hover:bg-muted rounded transition-colors"
+                    >
+                        <Moon class="block dark:hidden" size={16} />
+                        <Sun class="hidden dark:block" size={16} />
+                    </button>
+                </li>
+                {
+                    site.github && (
+                        <li>
+                            <a
+                                href={site.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="GitHub"
+                                class="flex items-center p-1 hover:bg-muted rounded transition-colors"
+                            >
+                                <Github size={16} />
+                            </a>
+                        </li>
+                    )
+                }
+                <li>
+                    <button
+                        id="search-toggle"
+                        type="button"
+                        aria-label="打开搜索"
+                        class="flex items-center p-1 hover:bg-muted rounded transition-colors"
+                    >
+                        <Search size={16} />
+                    </button>
+                </li>
+            </ul>
+
+            <button
+                id="mobile-menu-toggle"
+                type="button"
+                aria-label="打开菜单"
+                class="md:hidden flex items-center p-2 hover:bg-muted rounded-lg transition-colors"
+            >
+                <Menu class="block" size={20} />
+                <X class="hidden" size={20} />
+            </button>
+        </nav>
+
+        <div
+            id="mobile-menu"
+            class="md:hidden fixed inset-0 z-50 bg-background/95 backdrop-blur-lg transform -translate-x-full transition-transform duration-300 lg:hidden"
+            aria-hidden="true"
+        >
+            <div class="flex flex-col h-full p-4 pt-20">
+                <div class="flex justify-between items-center mb-8">
+                    <span class="text-lg font-semibold">菜单</span>
+                    <button
+                        id="mobile-menu-close"
+                        type="button"
+                        aria-label="关闭菜单"
+                        class="p-2 hover:bg-muted rounded-lg transition-colors"
+                    >
+                        <X size={20} />
+                    </button>
+                </div>
+                <ul class="flex flex-col gap-1">
+                    <li>
+                        <a
+                            href="/"
+                            class="block px-4 py-3 rounded-lg transition-colors hover:bg-muted"
+                        >
+                            概览
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="/posts"
+                            class={`block px-4 py-3 rounded-lg transition-colors ${isOnCurrentPath("/posts") ? "bg-muted font-medium" : "hover:bg-muted"}`}
+                        >
+                            文章
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="/archive"
+                            class={`block px-4 py-3 rounded-lg transition-colors ${isOnCurrentPath("/archive") ? "bg-muted font-medium" : "hover:bg-muted"}`}
+                        >
+                            归档
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="/tags"
+                            class={`block px-4 py-3 rounded-lg transition-colors ${isOnCurrentPath("/tags") ? "bg-muted font-medium" : "hover:bg-muted"}`}
+                        >
+                            标签
+                        </a>
+                    </li>
+                    <li>
+                        <a
+                            href="/#contact"
+                            class="block px-4 py-3 rounded-lg transition-colors hover:bg-muted"
+                        >
+                            联系
+                        </a>
+                    </li>
+                </ul>
+                <div class="mt-auto flex gap-4 pt-8 border-t border-border">
+                    <button
+                        id="mobile-theme-toggle"
+                        type="button"
+                        aria-label="切换深色模式"
+                        class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-muted transition-colors"
+                    >
+                        <Moon class="block dark:hidden" size={16} />
+                        <Sun class="hidden dark:block" size={16} />
+                        <span>深色模式</span>
+                    </button>
+                    {
+                        site.github && (
+                            <a
+                                href={site.github}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="GitHub"
+                                class="flex items-center gap-2 px-4 py-2 rounded-lg hover:bg-muted transition-colors"
+                            >
+                                <Github size={16} />
+                                <span>GitHub</span>
+                            </a>
+                        )
+                    }
+                </div>
+            </div>
+        </div>
+        <slot />
+        <div
+            id="search-overlay"
+            class="fixed inset-0 z-[100] bg-background/80 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300 flex items-start justify-center pt-20 sm:pt-32 px-4 disable-select"
+            aria-hidden="true"
+            inert
+        >
+            <div
+                id="search-modal"
+                class="bg-card w-full max-w-xl rounded-xl border border-border shadow-2xl scale-95 transition-transform duration-300 flex flex-col overflow-hidden max-h-[80vh]"
+            >
+                <div
+                    class="flex items-center px-4 py-3 border-b border-border gap-3"
+                >
+                    <Search class="text-muted-foreground" size={18} />
+                    <input
+                        type="text"
+                        id="search-input"
+                        class="flex-1 bg-transparent border-none outline-none text-foreground placeholder:text-muted-foreground"
+                        placeholder="搜索文章... (Ctrl+K)"
+                        autocomplete="off"
+                    />
+                    <button
+                        id="search-close"
+                        class="text-xs text-muted-foreground bg-secondary px-2 py-1 rounded hidden sm:block cursor-pointer"
+                        >ESC</button
+                    >
+                </div>
+                <div
+                    id="search-results"
+                    class="overflow-y-auto p-2 flex flex-col gap-1 hidden"
+                >
+                </div>
+                <div
+                    id="search-empty"
+                    class="py-14 text-center text-sm text-muted-foreground hidden"
+                >
+                    未找到相关文章
+                </div>
+                <div
+                    id="search-initial"
+                    class="py-10 text-center text-sm text-muted-foreground"
+                >
+                    输入关键词开始搜索
+                </div>
+            </div>
+        </div>
+        <script src="../scripts/cursor.ts"></script>
+        <script>
+            import type { SearchItem } from "../types";
+
+            let onThemeToggleClick: ((e: MouseEvent) => void) | null = null;
+            let onSearchToggleClick: ((e: MouseEvent) => void) | null = null;
+            let onSearchCloseClick: ((e: MouseEvent) => void) | null = null;
+            let onSearchOverlayClick: ((e: MouseEvent) => void) | null = null;
+            let onSearchKeydown: ((e: KeyboardEvent) => void) | null = null;
+            let onSearchInputRaw: ((e: Event) => void) | null = null;
+            let onMobileMenuToggleClick: ((e: MouseEvent) => void) | null = null;
+            let onMobileMenuCloseClick: ((e: MouseEvent) => void) | null = null;
+            let onMobileThemeToggleClick: ((e: MouseEvent) => void) | null = null;
+            let searchData: SearchItem[] | null = null;
+
+            const closeMobileMenu = () => {
+                const mobileMenu = document.getElementById("mobile-menu");
+                const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+                const menuIcon = mobileMenuToggle?.querySelector(".block");
+                const closeIcon = mobileMenuToggle?.querySelector(".hidden");
+                
+                if (mobileMenu) {
+                    mobileMenu.classList.add("-translate-x-full");
+                    mobileMenu.setAttribute("aria-hidden", "true");
+                }
+                if (menuIcon) menuIcon.classList.remove("hidden");
+                if (closeIcon) closeIcon.classList.add("hidden");
+                document.body.style.overflow = "";
+            };
+
+            document.addEventListener("astro:before-swap", () => {
+                const themeToggle = document.getElementById("theme-toggle");
+                if (onThemeToggleClick && themeToggle) {
+                    themeToggle.removeEventListener(
+                        "click",
+                        onThemeToggleClick,
+                    );
+                    onThemeToggleClick = null;
+                }
+
+                const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+                const mobileMenuClose = document.getElementById("mobile-menu-close");
+                const mobileThemeToggle = document.getElementById("mobile-theme-toggle");
+
+                if (onMobileMenuToggleClick && mobileMenuToggle)
+                    mobileMenuToggle.removeEventListener("click", onMobileMenuToggleClick);
+                if (onMobileMenuCloseClick && mobileMenuClose)
+                    mobileMenuClose.removeEventListener("click", onMobileMenuCloseClick);
+                if (onMobileThemeToggleClick && mobileThemeToggle)
+                    mobileThemeToggle.removeEventListener("click", onMobileThemeToggleClick);
+
+                onMobileMenuToggleClick = null;
+                onMobileMenuCloseClick = null;
+                onMobileThemeToggleClick = null;
+
+                const searchToggle = document.getElementById("search-toggle");
+                const searchClose = document.getElementById("search-close");
+                const searchOverlay = document.getElementById("search-overlay");
+                const searchInput = document.getElementById("search-input");
+
+                if (onSearchToggleClick && searchToggle)
+                    searchToggle.removeEventListener(
+                        "click",
+                        onSearchToggleClick,
+                    );
+                if (onSearchCloseClick && searchClose)
+                    searchClose.removeEventListener(
+                        "click",
+                        onSearchCloseClick,
+                    );
+                if (onSearchOverlayClick && searchOverlay)
+                    searchOverlay.removeEventListener(
+                        "click",
+                        onSearchOverlayClick,
+                    );
+                if (onSearchInputRaw && searchInput)
+                    searchInput.removeEventListener("input", onSearchInputRaw);
+                if (onSearchKeydown)
+                    document.removeEventListener("keydown", onSearchKeydown);
+
+                onSearchToggleClick = null;
+                onSearchCloseClick = null;
+                onSearchOverlayClick = null;
+                onSearchInputRaw = null;
+                onSearchKeydown = null;
+            });
+
+            document.addEventListener("astro:page-load", () => {
+                const themeToggle = document.getElementById("theme-toggle");
+                if (!themeToggle) return;
+
+                onThemeToggleClick = (event: MouseEvent) => {
+                    const isDark =
+                        document.documentElement.classList.contains("dark");
+
+                    const toggleTheme = () => {
+                        if (isDark) {
+                            document.documentElement.classList.remove("dark");
+                            localStorage.setItem("theme", "light");
+                        } else {
+                            document.documentElement.classList.add("dark");
+                            localStorage.setItem("theme", "dark");
+                        }
+                    };
+
+                    if (!document.startViewTransition) {
+                        toggleTheme();
+                        return;
+                    }
+
+                    const x = event.clientX;
+                    const y = event.clientY;
+                    const endRadius = Math.hypot(
+                        Math.max(x, innerWidth - x),
+                        Math.max(y, innerHeight - y),
+                    );
+
+                    document.documentElement.classList.add("theme-transition");
+
+                    const transition = document.startViewTransition(() => {
+                        toggleTheme();
+                    });
+
+                    transition.ready.then(() => {
+                        const clipPath = [
+                            `circle(0px at ${x}px ${y}px)`,
+                            `circle(${endRadius}px at ${x}px ${y}px)`,
+                        ];
+
+                        document.documentElement.animate(
+                            {
+                                clipPath: clipPath,
+                            },
+                            {
+                                duration: 500,
+                                easing: "ease-in-out",
+                                pseudoElement: "::view-transition-new(root)",
+                            },
+                        );
+                    });
+
+                    transition.finished.finally(() => {
+                        document.documentElement.classList.remove(
+                            "theme-transition",
+                        );
+                    });
+                };
+
+                themeToggle.addEventListener("click", onThemeToggleClick);
+
+                const mobileMenuToggle = document.getElementById("mobile-menu-toggle");
+                const mobileMenuClose = document.getElementById("mobile-menu-close");
+                const mobileThemeToggle = document.getElementById("mobile-theme-toggle");
+                const mobileMenu = document.getElementById("mobile-menu");
+
+                onMobileMenuToggleClick = () => {
+                    if (!mobileMenu || !mobileMenuToggle) return;
+                    const menuIcon = mobileMenuToggle.querySelector(".block");
+                    const closeIcon = mobileMenuToggle.querySelector(".hidden");
+                    
+                    mobileMenu.classList.remove("-translate-x-full");
+                    mobileMenu.setAttribute("aria-hidden", "false");
+                    if (menuIcon) menuIcon.classList.add("hidden");
+                    if (closeIcon) closeIcon.classList.remove("hidden");
+                    document.body.style.overflow = "hidden";
+                };
+
+                onMobileMenuCloseClick = () => {
+                    closeMobileMenu();
+                };
+
+                onMobileThemeToggleClick = () => {
+                    const isDark = document.documentElement.classList.contains("dark");
+                    if (isDark) {
+                        document.documentElement.classList.remove("dark");
+                        localStorage.setItem("theme", "light");
+                    } else {
+                        document.documentElement.classList.add("dark");
+                        localStorage.setItem("theme", "dark");
+                    }
+                    closeMobileMenu();
+                };
+
+                if (mobileMenuToggle)
+                    mobileMenuToggle.addEventListener("click", onMobileMenuToggleClick);
+                if (mobileMenuClose)
+                    mobileMenuClose.addEventListener("click", onMobileMenuCloseClick);
+                if (mobileThemeToggle)
+                    mobileThemeToggle.addEventListener("click", onMobileThemeToggleClick);
+
+                const mobileMenuLinks = mobileMenu?.querySelectorAll("a");
+                mobileMenuLinks?.forEach(link => {
+                    link.addEventListener("click", closeMobileMenu);
+                });
+
+                const searchToggle = document.getElementById("search-toggle");
+                const searchClose = document.getElementById("search-close");
+                const searchOverlay = document.getElementById("search-overlay");
+                const searchModal = document.getElementById("search-modal");
+                const searchInput = document.getElementById(
+                    "search-input",
+                ) as HTMLInputElement;
+                const resultsContainer =
+                    document.getElementById("search-results");
+                const emptyState = document.getElementById("search-empty");
+                const initialState = document.getElementById("search-initial");
+
+                const openSearch = async () => {
+                    if (!searchOverlay || !searchModal || !searchInput) return;
+                    searchOverlay.removeAttribute("inert");
+                    searchOverlay.setAttribute("aria-hidden", "false");
+                    searchOverlay.classList.remove(
+                        "opacity-0",
+                        "pointer-events-none",
+                    );
+                    searchOverlay.classList.add("opacity-100");
+                    searchModal.classList.remove("scale-95");
+                    searchModal.classList.add("scale-100");
+                    document.body.style.overflow = "hidden";
+                    setTimeout(() => searchInput.focus(), 50);
+
+                    if (!searchData) {
+                        try {
+                            const res = await fetch("/search.json");
+                            searchData = await res.json();
+                        } catch (e) {
+                            console.error("Failed to load search index", e);
+                        }
+                    }
+                };
+
+                const closeSearch = () => {
+                    if (!searchOverlay || !searchModal) return;
+                    searchOverlay.setAttribute("inert", "");
+                    searchOverlay.setAttribute("aria-hidden", "true");
+                    searchOverlay.classList.add(
+                        "opacity-0",
+                        "pointer-events-none",
+                    );
+                    searchOverlay.classList.remove("opacity-100");
+                    searchModal.classList.add("scale-95");
+                    searchModal.classList.remove("scale-100");
+                    document.body.style.overflow = "";
+                };
+
+                const renderResults = (query: string) => {
+                    if (!resultsContainer || !emptyState || !initialState)
+                        return;
+                    if (!query.trim()) {
+                        resultsContainer.classList.add("hidden");
+                        emptyState.classList.add("hidden");
+                        initialState.classList.remove("hidden");
+                        return;
+                    }
+                    initialState.classList.add("hidden");
+                    if (!searchData) return;
+
+                    const q = query.toLowerCase();
+                    const filtered = searchData.filter(
+                        (post: SearchItem) =>
+                            post.title.toLowerCase().includes(q) ||
+                            post.frontmatter.toLowerCase().includes(q) ||
+                            post.tags.some((tag: string) =>
+                                tag.toLowerCase().includes(q),
+                            ),
+                    );
+
+                    if (filtered.length === 0) {
+                        resultsContainer.classList.add("hidden");
+                        emptyState.classList.remove("hidden");
+                    } else {
+                        emptyState.classList.add("hidden");
+                        resultsContainer.classList.remove("hidden");
+
+                        resultsContainer.innerHTML = filtered
+                            .map(
+                                (post: SearchItem) => `
+                            <a href="${post.link}" class="flex flex-col gap-1 p-3 rounded-lg hover:bg-secondary transition-colors group">
+                                <div class="flex justify-between items-center bg-transparent">
+                                    <span class="text-foreground font-medium group-hover:text-primary transition-colors line-clamp-1">${post.title}</span>
+                                    <span class="text-xs text-muted-foreground whitespace-nowrap ml-4">${post.date}</span>
+                                </div>
+                                <span class="text-sm text-muted-foreground line-clamp-1">${post.frontmatter}</span>
+                            </a>
+                        `,
+                            )
+                            .join("");
+                    }
+                };
+
+                onSearchToggleClick = () => openSearch();
+                onSearchCloseClick = () => closeSearch();
+                onSearchOverlayClick = (e: MouseEvent) => {
+                    if (e.target === searchOverlay) closeSearch();
+                };
+                onSearchInputRaw = (e: Event) => {
+                    const target = e.target as HTMLInputElement;
+                    renderResults(target.value);
+                };
+                onSearchKeydown = (e: KeyboardEvent) => {
+                    if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+                        e.preventDefault();
+                        openSearch();
+                    } else if (e.key === "Escape") {
+                        closeSearch();
+                    }
+                };
+
+                if (searchToggle)
+                    searchToggle.addEventListener("click", onSearchToggleClick);
+                if (searchClose)
+                    searchClose.addEventListener("click", onSearchCloseClick);
+                if (searchOverlay)
+                    searchOverlay.addEventListener(
+                        "click",
+                        onSearchOverlayClick,
+                    );
+                if (searchInput)
+                    searchInput.addEventListener("input", onSearchInputRaw);
+                document.addEventListener("keydown", onSearchKeydown);
+            });
+        </script>
+    </body>
+</html>

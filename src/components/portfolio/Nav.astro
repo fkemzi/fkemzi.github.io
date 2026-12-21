@@ -1,0 +1,79 @@
+---
+import { site } from "@/data/portfolio";
+
+const links = [
+    { href: "/#work", label: "项目" },
+    { href: "/#capabilities", label: "能力" },
+    { href: "/#experience", label: "经历" },
+    { href: "/#notes", label: "文章" },
+];
+---
+
+<header class="pf-nav" id="top">
+    <div class="pf-nav-inner">
+        <a class="brand-pill" href="/#top" aria-label={`${site.name} — 回到顶部`}>
+            <span class="brand-mark" aria-hidden="true">M</span>
+            <span class="brand-name">{site.name}</span>
+            <span class="brand-div" aria-hidden="true"></span>
+            <span class="brand-role">{site.role}</span>
+        </a>
+
+        <nav class="pf-nav-links" aria-label="主导航">
+            {links.map((l) => <a href={l.href}>{l.label}</a>)}
+            <a class="nav-cta" href="/#contact">联系 <span aria-hidden="true">↗</span></a>
+        </nav>
+
+        <button
+            class="pf-nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="pf-mobile-menu"
+            aria-label="打开菜单"
+        >
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+
+    <div class="pf-mobile-menu" id="pf-mobile-menu" hidden>
+        {links.map((l, i) => (
+            <a href={l.href}>
+                <span class="mono">0{i + 1}</span>
+                {l.label}
+            </a>
+        ))}
+        <a href="/#contact">
+            <span class="mono">05</span>
+            联系
+        </a>
+        <a class="mobile-mail mono" href={`mailto:${site.email}`}>{site.email} ↗</a>
+    </div>
+</header>
+
+<script>
+    const toggle = document.querySelector<HTMLButtonElement>(".pf-nav-toggle");
+    const menu = document.getElementById("pf-mobile-menu");
+
+    const setOpen = (open: boolean) => {
+        if (!toggle || !menu) return;
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", open ? "关闭菜单" : "打开菜单");
+        toggle.classList.toggle("is-open", open);
+        menu.hidden = !open;
+        document.documentElement.classList.toggle("menu-open", open);
+    };
+
+    toggle?.addEventListener("click", () => {
+        setOpen(toggle.getAttribute("aria-expanded") !== "true");
+    });
+
+    menu?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") setOpen(false);
+    });
+
+    window.addEventListener("resize", () => {
+        if (window.innerWidth > 900) setOpen(false);
+    });
+</script>

@@ -1,0 +1,381 @@
+---
+title: "Astro + GitHub Pages + Vercel + 腾讯云域名 博客部署全指南"
+date: "02/03/2026"
+frontmatter: "整合 Astro 博客初始化、GitHub Pages 自动化部署、Vercel 部署平台、腾讯云域名绑定全流程，新手可直接照着操作，零技术门槛快速上线个人博客。"
+tags: ["Astro", "部署", "教程"]
+image: "../assets/images/kevin-canlas-BHPGjYd4fp8-unsplash.jpg"
+---
+
+import Callout from '../components/ui/Callout.astro';
+import Steps from '../components/ui/Steps.astro';
+import Divider from '../components/ui/Divider.astro';
+
+搭建个人博客的核心需求，无非是「简单易维护、免费部署、自定义域名」。本文整合 Astro 博客初始化、GitHub Pages 自动化部署、Vercel 平台部署、腾讯云域名绑定全流程，全程脱敏无个人信息，新手可直接照着操作，零技术门槛也能快速上线属于自己的个人博客。
+
+<Callout type="tip">
+适用场景：想通过 Astro 搭建轻量博客，利用 GitHub Pages 免费托管源码，通过 Vercel 平台加速全球访问，同时绑定自己在腾讯云的自定义域名，实现从开发到上线的一站式落地。
+</Callout>
+
+<Divider />
+
+## 一、前置准备
+
+开始操作前，先准备好以下基础环境和工具，避免操作中卡顿：
+
+<Steps>
+  <div>
+    ### 环境准备
+
+    安装 **Node.js**（版本 ≥ 20），推荐搭配 **pnpm**（也可使用 npm/yarn），用于 Astro 项目的初始化和依赖管理。
+  </div>
+  <div>
+    ### GitHub 账号
+
+    拥有一个 GitHub 账号，用于创建仓库、存放博客代码和自动化部署。
+  </div>
+  <div>
+    ### Vercel 账号
+
+    拥有一个 Vercel 账号（支持 GitHub 登录），用于托管博客并提供全球 CDN 加速。
+  </div>
+  <div>
+    ### 腾讯云域名
+
+    已完成实名认证的腾讯云域名（未实名无法进行 DNS 解析，无法绑定生效）。
+  </div>
+</Steps>
+
+## 二、Astro 博客项目初始化
+
+Astro 是一款轻量、高性能的静态站点生成器，特别适合搭建博客，自带博客模板，无需从零开发。
+
+### 1. 本地创建 Astro 博客项目
+
+打开电脑终端（Windows 用 PowerShell/CMD，Mac/Linux 用终端），依次执行以下命令，一键初始化博客模板：
+
+```bash
+# 1. 创建 Astro 博客项目（my-astro-blog 可自定义项目名称）
+pnpm create astro@latest my-astro-blog -- --template blog
+
+# 2. 进入项目目录
+cd my-astro-blog
+
+# 3. 安装项目依赖
+pnpm install
+
+# 4. 本地预览（可选，启动后访问 http://localhost:4321 查看效果）
+pnpm dev
+```
+
+执行完成后，本地就能看到 Astro 默认的博客模板，后续可按需修改主题、添加文章。
+
+### 2. 关键配置：astro.config.mjs
+
+这是 Astro 项目的核心配置文件，直接影响后续部署后的访问效果，重点配置「site」参数：
+
+```javascript
+import { defineConfig } from 'astro/config';
+
+export default defineConfig({
+  site: 'https://你的自定义域名',
+});
+```
+
+<Callout type="warning">
+注意：此处无需添加 base 配置，仅保留 site 即可，否则会导致部署后静态资源加载失败。
+</Callout>
+
+## 三、GitHub 仓库创建与代码推送
+
+利用 GitHub Pages 免费部署博客，需要创建一个专属仓库，将本地 Astro 项目推送到 GitHub 远程仓库。
+
+### 1. 创建 GitHub 仓库
+
+登录 GitHub，点击右上角「New repository」，按以下配置创建仓库：
+
+- **Repository name**：填写「用户名.github.io」
+- **Visibility**：选择「Public」
+- **Add README/Add .gitignore/Add license**：均选择「Off」
+
+### 2. 本地代码关联并推送至 GitHub
+
+```bash
+# 1. 初始化 Git 仓库
+git init
+
+# 2. 将主分支重命名为 main
+git branch -M main
+
+# 3. 关联 GitHub 仓库
+git remote add origin https://github.com/用户名/用户名.github.io.git
+
+# 4. 提交所有代码
+git add .
+git commit -m "init: 初始化 Astro 博客项目"
+
+# 5. 推送到 GitHub 远程仓库
+git push -u origin main
+```
+
+## 四、GitHub Actions 自动化部署配置
+
+配置 GitHub Actions 后，后续每次推送代码，都会自动触发构建和部署，无需手动操作。
+
+### 1. 创建部署工作流文件
+
+在 Astro 项目根目录，新建文件夹「.github/workflows」，然后在该文件夹下新建文件「deploy.yml」：
+
+```yaml
+name: Deploy Astro Blog to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Build Astro site
+        run: pnpm run build
+
+      - name: Upload build artifacts
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+### 2. 提交并推送工作流文件
+
+```bash
+git add .github/workflows/deploy.yml
+git commit -m "ci: 添加 GitHub Actions 自动化部署工作流"
+git push origin main
+```
+
+推送完成后，进入 GitHub 仓库，点击顶部「Actions」，可看到正在执行的部署工作流。
+
+<Divider />
+
+## 五、Vercel 平台部署与配置
+
+Vercel 是一个专注于前端项目的部署平台，提供免费的全球 CDN 加速、无缝集成 GitHub、自动配置 HTTPS，是托管 Astro 博客的理想选择。
+
+### 1. GitHub 仓库关联 Vercel
+
+1. 访问 [Vercel 官网](https://vercel.com)，点击右上角「Sign Up」或「Log In」
+2. 选择「Continue with GitHub」，授权 Vercel 访问你的 GitHub 账号
+3. 在 Vercel Dashboard 点击「Add New」→ 「Project」
+4. 从列表中找到你的博客仓库（用户名.github.io），点击「Import」
+
+### 2. Vercel 项目配置
+
+在项目配置页面，进行以下设置：
+
+- **Framework Preset**：Astro（Vercel 会自动识别）
+- **Root Directory**：保持默认（`/`）
+- **Build Command**：`npm run build`（若使用 pnpm 则为 `pnpm run build`）
+- **Output Directory**：`dist`
+
+<Callout type="warning">
+重要：为了避免 Vercel 误检测框架（有时会误判为 Next.js），建议在项目根目录创建 `vercel.json` 配置文件，明确指定框架为 Astro。
+</Callout>
+
+### 2.1 创建 vercel.json 配置文件（重要）
+
+在 Astro 项目根目录，新建文件 `vercel.json`，内容如下：
+
+```json
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "framework": "astro",
+  "installCommand": "npm install --legacy-peer-deps",
+  "devCommand": "npm run dev"
+}
+```
+
+<Callout type="tip">
+如果使用 pnpm 作为包管理器，将 vercel.json 中的 `npm` 命令替换为 `pnpm`。
+</Callout>
+
+### 3. 部署与预览
+
+1. 点击「Deploy」开始部署
+2. 等待几分钟，Vercel 会自动构建并部署博客
+3. 部署完成后，你会获得一个 `项目名.vercel.app` 的预览域名
+4. 访问该域名，确认博客能正常显示
+
+### 4. 配置自定义域名
+
+1. 在 Vercel 项目 Dashboard，点击「Settings」→「Domains」
+2. 在输入框中填写你的自定义域名（如 `blog.xxx.com`）
+3. 点击「Add」添加域名
+4. Vercel 会自动配置 DNS 记录（可在腾讯云 DNS 解析中查看新增的 CNAME 记录）
+5. 等待几分钟，Vercel 会自动申请并配置 HTTPS 证书
+
+<Callout type="warning">
+若域名添加失败，检查是否已在腾讯云完成域名实名认证，国内域名未实名无法使用。
+</Callout>
+
+### 5. 设置主域名（可选）
+
+如果你有多个域名指向同一博客，可以在 Vercel 中设置主域名：
+
+1. 在 Domains 页面，找到要设为主域名的域名
+2. 点击右侧「...」→「Set as Primary」
+
+<Divider />
+
+## 六、腾讯云域名绑定 Vercel
+
+部署成功后，我们将腾讯云的自定义域名绑定到 Vercel 平台，享受全球 CDN 加速访问。
+
+### 1. 腾讯云 DNS 解析配置
+
+登录腾讯云 DNS 解析 DNSPod 控制台，找到需要绑定的域名，点击「解析」进入解析记录页面。
+
+#### 方案 A：绑定根域名（如 xxx.com）
+
+需要添加 CNAME 记录指向 Vercel：
+
+| 记录类型 | 主机记录 | 记录值 | TTL |
+|----------|----------|--------|-----|
+| CNAME | @ | cname.vercel-dns.com | 600 |
+| CNAME | www | cname.vercel-dns.com | 600 |
+
+#### 方案 B：绑定二级域名（如 blog.xxx.com，推荐）
+
+仅需添加 1 条 CNAME 记录：
+
+| 记录类型 | 主机记录 | 记录值 | TTL |
+|----------|----------|--------|-----|
+| CNAME | blog | cname.vercel-dns.com | 600 |
+
+<Callout type="tip">
+具体的 CNAME 值请在 Vercel 项目 Settings → Domains 页面查看，Vercel 会显示你域名对应的正确 CNAME 记录。
+</Callout>
+
+### 2. Vercel 域名验证与 HTTPS 配置
+
+1. 在 Vercel 项目 Dashboard，点击「Settings」→「Domains」
+2. 在域名列表中可以看到已添加的域名
+3. Vercel 会自动验证域名所有权，并申请 Let's Encrypt 免费 HTTPS 证书
+4. 证书签发后，域名状态会显示「Valid Certificate」
+5. 点击域名右侧的编辑按钮，勾选「Force HTTPS」
+
+<Callout type="warning">
+注意：若域名状态显示「Configuration Needed」，说明 DNS 记录还未生效，等待 10-30 分钟后刷新页面。
+</Callout>
+
+## 七、生效验证与访问测试
+
+### 1. 刷新本地 DNS（加速生效）
+
+- **Windows**：执行 `ipconfig /flushdns`
+- **Mac/Linux**：执行 `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder`
+
+### 2. 访问测试
+
+在浏览器中输入自定义域名，若能正常打开 Astro 博客，且地址栏有小锁图标（HTTPS 生效），说明所有配置都已成功。
+
+<Divider />
+
+## 八、常见问题排查
+
+<Steps>
+  <div>
+    ### 页面空白/资源 404
+
+    原因是 astro.config.mjs 配置错误，添加了不必要的 base 配置。
+
+    **解决方案**：删除 base 配置，仅保留 site 为自定义域名，重新推送代码触发重新部署。
+  </div>
+  <div>
+    ### GitHub Actions 部署失败
+
+    原因是权限不足或依赖安装失败。
+
+    **解决方案**：检查 deploy.yml 中的 permissions 配置是否完整（包含 pages: write），若使用 npm，将 workflow 中的 pnpm 替换为 npm。
+  </div>
+  <div>
+    ### Vercel 部署失败（未检测到 Next.js）
+
+    原因是 Vercel 自动检测框架时出现误判，误认为项目是 Next.js 而非 Astro。
+
+    **解决方案**：
+    1. 在项目根目录创建 `vercel.json` 文件，明确指定框架为 Astro
+    2. 在 Vercel 项目 Settings → General 中，手动设置 Framework 为 "Astro"
+    3. 确保 vercel.json 中的 buildCommand 和 outputDirectory 配置正确
+    4. 重新触发部署
+  </div>
+  <div>
+    ### Vercel 部署失败（其他原因）
+
+    原因是构建命令或输出目录配置错误。
+
+    **解决方案**：检查 Vercel 项目 Settings 中的 Build Command（应为 `npm run build` 或 `pnpm run build`）和 Output Directory（应为 `dist`）。
+  </div>
+  <div>
+    ### 域名所有权验证失败
+
+    原因是 DNS 解析记录错误或未生效。
+
+    **解决方案**：检查腾讯云 DNS 记录的类型、主机记录、记录值是否正确（应为指向 Vercel 的 CNAME 记录），等待 10-30 分钟后，重新在 Vercel 点击「Retry」触发验证。
+  </div>
+  <div>
+    ### HTTPS 证书不生效
+
+    原因是证书还在签发中或解析错误。
+
+    **解决方案**：等待 5-30 分钟，确认 DNS 解析正确，在 Vercel Domains 页面检查证书状态。
+  </div>
+  <div>
+    ### 国内访问被拦截
+
+    原因是腾讯云域名未完成 ICP 备案。
+
+    **解决方案**：若需中国大陆稳定访问，需在腾讯云备案中心提交 ICP 备案。
+  </div>
+</Steps>
+
+## 九、后续维护与优化
+
+- **主题美化**：修改 Astro 项目 src 目录下的组件和样式
+- **文章写作**：在 src/posts 目录下新建 .md 或 .mdx 文件
+- **域名维护**：按时在腾讯云续费域名
+- **备份代码**：定期备份 GitHub 仓库代码
+- **Vercel 更新**：代码推送到 GitHub 后，Vercel 会自动重新部署
+
+---
+
+整个流程从 Astro 项目初始化、GitHub 仓库创建、自动化部署，到 Vercel 平台托管、腾讯云域名绑定，全程免费、可落地，新手也能快速上手。核心要点是：正确配置 astro.config.mjs、确保 GitHub Actions 权限完整、在 Vercel 正确配置构建命令、DNS 解析记录指向 Vercel，只要按步骤操作，就能顺利上线自己的个人博客。

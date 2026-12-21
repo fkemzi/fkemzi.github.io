@@ -1,0 +1,21 @@
+---
+// 旧地址 /about 已并入首页「个人简介概览」，静态重定向到首页。
+const target = "/#profile";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>关于 | 马钰</title>
+        <meta name="robots" content="noindex" />
+        <link rel="canonical" href={target} />
+        <meta http-equiv="refresh" content={`0; url=${target}`} />
+        <script is:inline define:vars={{ target }}>
+            window.location.replace(target);
+        </script>
+    </head>
+    <body>
+        <p>页面已迁移至 <a href={target}>首页</a>。</p>
+    </body>
+</html>

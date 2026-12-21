@@ -1,0 +1,21 @@
+---
+// 旧地址 /projects 已并入首页「精选项目」，静态重定向到首页对应区块。
+const target = "/#work";
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="utf-8" />
+        <title>精选项目 | 马钰</title>
+        <meta name="robots" content="noindex" />
+        <link rel="canonical" href={target} />
+        <meta http-equiv="refresh" content={`0; url=${target}`} />
+        <script is:inline define:vars={{ target }}>
+            window.location.replace(target);
+        </script>
+    </head>
+    <body>
+        <p>页面已迁移至 <a href={target}>首页 · 精选项目</a>。</p>
+    </body>
+</html>

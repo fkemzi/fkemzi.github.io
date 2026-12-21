@@ -1,0 +1,149 @@
+---
+import Layout from "@/layouts/Layout.astro";
+import Badge from "@/components/ui/Badge.astro";
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("post");
+
+const tagCounts = posts.reduce(
+    (acc, post) => {
+        post.data.tags.forEach((tag: string) => {
+            acc[tag] = (acc[tag] || 0) + 1;
+        });
+        return acc;
+    },
+    {} as Record<string, number>,
+);
+
+const sortedTags = Object.entries(tagCounts)
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count);
+
+const maxCount = Math.max(...sortedTags.map((t) => t.count));
+const minCount = Math.min(...sortedTags.map((t) => t.count));
+
+const getTagSize = (count: number) => {
+    const minSize = 14;
+    const maxSize = 32;
+    const ratio = maxCount === minCount ? 0.5 : (count - minCount) / (maxCount - minCount);
+    return minSize + ratio * (maxSize - minSize);
+};
+
+const getTagColor = (count: number) => {
+    const ratio = maxCount === minCount ? 0.5 : (count - minCount) / (maxCount - minCount);
+    if (ratio > 0.66) return "text-primary";
+    if (ratio > 0.33) return "text-secondary";
+    return "text-muted-foreground";
+};
+
+const tagsByCategory = sortedTags.reduce(
+    (acc, { tag, count }) => {
+        const firstChar = tag[0];
+        if (!acc[firstChar]) acc[firstChar] = [];
+        acc[firstChar].push({ tag, count });
+        return acc;
+    },
+    {} as Record<string, typeof sortedTags>,
+);
+---
+
+<Layout title="标签">
+    <main class="page flex flex-col space-y-10">
+        <section class="relative flex flex-col items-start gap-4">
+            <span class="uppercase text-primary font-medium tracking-widest">// Tags</span>
+            <h1 class="text-3xl sm:text-4xl md:text-5xl">标签云</h1>
+            <p class="text-sm sm:text-base">
+                共 {sortedTags.length} 个标签，按使用频率展示
+            </p>
+
+            <span
+                class="text-secondary -z-1 opacity-70 text-[6rem] sm:text-[8rem] md:text-[10rem] absolute -top-12 sm:-top-16 -left-2 sm:-left-4 disable-select"
+                aria-hidden="true">筆</span
+            >
+        </section>
+
+        <section
+            class="grid grid-cols-2 md:grid-cols-4 w-full border-l border-t border-border mt-4"
+        >
+            <div class="p-3 sm:p-4 border-r border-b border-border">
+                <div class="text-2xl sm:text-3xl font-bold">{sortedTags.length}</div>
+                <div class="text-xs sm:text-sm text-muted-foreground">总标签数</div>
+            </div>
+            <div class="p-3 sm:p-4 border-r border-b border-border">
+                <div class="text-2xl sm:text-3xl font-bold">{maxCount}</div>
+                <div class="text-xs sm:text-sm text-muted-foreground">最多使用</div>
+            </div>
+            <div class="p-3 sm:p-4 border-r border-b border-border">
+                <div class="text-2xl sm:text-3xl font-bold">{minCount}</div>
+                <div class="text-xs sm:text-sm text-muted-foreground">最少使用</div>
+            </div>
+            <div class="p-3 sm:p-4 border-b border-border">
+                <div class="text-2xl sm:text-3xl font-bold">
+                    {Math.round(sortedTags.reduce((sum, t) => sum + t.count, 0) / sortedTags.length)}
+                </div>
+                <div class="text-xs sm:text-sm text-muted-foreground">平均使用</div>
+            </div>
+        </section>
+
+        <section class="flex flex-col gap-8">
+            <section class="w-full bg-secondary/30 border rounded-lg p-8">
+                <h2 class="text-xl font-bold mb-6">标签云</h2>
+                <div class="flex flex-wrap gap-4 items-center justify-center">
+                    {sortedTags.map(({ tag, count }) => (
+                        <a
+                            href={`/posts?tag=${encodeURIComponent(tag)}`}
+                            class="hover:scale-110 transition-transform inline-flex items-center gap-2"
+                        >
+                            <span
+                                class={getTagColor(count)}
+                                style={`font-size: ${getTagSize(count)}px`}
+                            >
+                                {tag}
+                            </span>
+                            <span class="text-xs text-muted-foreground">
+                                ({count})
+                            </span>
+                        </a>
+                    ))}
+                </div>
+            </section>
+
+            <section>
+                <h2 class="text-xl font-bold mb-6">按首字母分组</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {Object.entries(tagsByCategory)
+                        .sort(([a], [b]) => a.localeCompare(b))
+                        .map(([letter, tags]) => (
+                            <section class="bg-secondary/30 border rounded-lg p-4">
+                                <h3 class="text-lg font-bold mb-3 text-primary">
+                                    {letter}
+                                </h3>
+                                <div class="flex flex-col gap-2">
+                                    {tags.map(({ tag, count }) => (
+                                        <a
+                                            href={`/posts?tag=${encodeURIComponent(tag)}`}
+                                            class="flex items-center justify-between hover:bg-muted px-2 py-1 rounded transition-colors"
+                                        >
+                                            <span class="text-sm">
+                                                {tag}
+                                            </span>
+                                            <Badge content={`${count}`} />
+                                        </a>
+                                    ))}
+                                </div>
+                            </section>
+                        ))}
+                </div>
+            </section>
+        </section>
+
+        <div
+            class="flex items-center justify-center gap-4 text-muted-foreground text-sm pt-10 pb-4"
+        >
+            <div class="h-px w-full bg-foreground/10"></div>
+            <span class="whitespace-nowrap uppercase tracking-widest">終 - fin</span
+            >
+            <div class="h-px w-full bg-foreground/10"></div>
+        </div>
+    </main>
+</Layout>

@@ -1,0 +1,323 @@
+---
+title: "AI 编程工具链：Claude Code + CC Switch 完整指南"
+date: "04/30/2026"
+frontmatter: "打造高效的 AI 编程工具链：通过 Claude Code 实现智能编码，配合 CC Switch 实现多模型统一管理，让 AI 编程效率倍增。"
+tags: ["AI", "Claude Code", "编程工具", "效率提升"]
+image: "../assets/images/ai-claude-code-cc-switch-1777514513822.jpg"
+---
+
+import Callout from '../components/ui/Callout.astro';
+import Divider from '../components/ui/Divider.astro';
+import Quote from '../components/ui/Quote.astro';
+import Figure from '../components/ui/Figure.astro';
+import Steps from '../components/ui/Steps.astro';
+import Tabs from '../components/ui/Tabs.astro';
+import TabItem from '../components/ui/TabItem.astro';
+import ProsCons from '../components/ui/ProsCons.astro';
+
+<Callout type="note">
+这是一段 AI 编程工具链搭建经历的整理，记录了如何通过 Claude Code + CC Switch 打造高效的 AI 编程工作流。
+</Callout>
+
+<Divider />
+
+## 前言：AI 编程新范式
+
+<Quote author="工具感悟" title="效率革命">
+现代 AI 编程依赖于 Claude Code、Codex、Gemini CLI、OpenCode 和 OpenClaw 等 CLI 工具——但每个工具都有自己的配置格式。CC Switch 为你提供一个桌面应用来统一管理所有这些工具，让 AI 编程更加高效流畅。
+</Quote>
+
+<ProsCons 
+  pros={['多模型统一管理', '一键切换供应商', 'MCP/Skills 同步', '云端配置同步']}
+  cons={['学习成本', '配置复杂度', '依赖桌面应用']}
+/>
+
+**工具链核心价值：**
+
+<Callout type="tip" title="关键能力">
+- **Claude Code**：Anthropic 官方 CLI 工具，原生支持 Agent 编程
+- **CC Switch**：统一管理 5 大 CLI 工具，50+ 供应商预设
+- **一键切换**：无需手动编辑配置文件，可视化界面操作
+- **跨平台支持**：Windows、macOS、Linux 全覆盖
+</Callout>
+
+---
+
+## 第一章：Claude Code 安装配置
+
+### 1.1 各平台安装
+
+<Tabs tabs={['Windows 有魔法', 'Windows 无魔法', 'macOS 有魔法', 'macOS 无魔法']}>
+  <TabItem>
+    **PowerShell 管理员模式**下执行：
+
+    ```powershell
+    irm https://claude.ai/install.ps1 | iex
+    ```
+
+    安装完成后即可在终端中使用 Claude Code。
+  </TabItem>
+  <TabItem>
+    **通过 winget 安装**：
+
+    ```powershell
+    winget install Git.Git
+    winget install Anthropic.ClaudeCode
+    ```
+
+    无需魔法网络，适合国内用户。
+  </TabItem>
+  <TabItem>
+    **终端执行**：
+
+    ```bash
+    curl -fsSL https://claude.ai/install.sh | bash
+    ```
+
+    自动检测并安装到系统路径。
+  </TabItem>
+  <TabItem>
+    **通过 Homebrew 安装**：
+
+    ```bash
+    brew tap farion1231/ccswitch
+    brew install --cask claude-code@latest
+    ```
+
+    推荐使用 Homebrew 管理macOS应用。
+  </TabItem>
+</Tabs>
+
+### 1.2 首次配置
+
+<Steps>
+  <div>
+    ### 获取 API Key
+
+    由于国内无法直接使用 Claude 官方服务，推荐使用支持 Claude Code 的中转服务获取 API Key。以下是 CC Switch 推荐的服务商（按文档整理）：
+
+    **推荐中转服务**：
+    - **PackyCode**：稳定高效中转，首充9折（优惠码：cc-switch）
+    - **AIGoCode**：国内直连，首充额外10%奖励
+    - **AICodeMirror**：Claude Code 官方渠道低至3.8折，首充8折
+    - **PatewayAI**：100%官方源，注册送$3，充值低至6折
+    - **硅基流动**：高性能AI基础设施，实名认证送¥16
+    - **DMXAPI**：一个Key用全球大模型，Claude Code专属模型3.4折
+    - **Cubence**：灵活计费，每次充值9折（优惠码：CCSWITCH）
+
+    这些服务商均支持 Claude Code、Codex、Gemini 等主流模型，国内直连无需魔法。
+  </div>
+  <div>
+    ### VS Code 集成
+
+    在 VS Code Extension Market 搜索 "Claude Code"，安装官方扩展获得更好的 IDE 集成体验。
+  </div>
+  <div>
+    ### claude.md 配置
+
+    创建项目级配置文件，定义你的角色、技能偏好和沟通方式，让 Claude Code 更懂你。
+  </div>
+</Steps>
+
+<Callout type="warning" title="配置建议">
+建议在项目根目录创建 `claude.md` 文件，定义你的身份、偏好和工作流程规则，这样可以获得更精准的 AI 辅助。首次使用时，通过 CC Switch 添加供应商并填入 API Key 即可完成配置。
+</Callout>
+
+---
+
+## 第二章：CC Switch 核心功能
+
+### 2.1 为什么选择 CC Switch？
+
+<Quote author="工具定位" title="统一管理">
+CC Switch 解决了 AI 编程工具碎片化的问题——一个应用管理 Claude Code、Codex、Gemini CLI、OpenCode 和 OpenClaw 五个 CLI 工具。
+</Quote>
+
+**核心功能矩阵：**
+
+| 功能 | 描述 |
+|------|------|
+| 供应商管理 | 50+ 预设，一键导入，API Key 自动配置 |
+| 代理切换 | 本地代理热切换，故障转移，熔断器保护 |
+| MCP 管理 | 统一面板，双向同步，Deep Link 导入 |
+| Skills | GitHub 仓库一键安装，跨应用同步 |
+| 会话管理 | 浏览、搜索、恢复所有对话历史 |
+| 云同步 | Dropbox/OneDrive/iCloud/坚果云跨设备同步 |
+
+### 2.2 供应商管理
+
+<Callout type="tip" title="预设优势">
+内置 50+ 供应商预设，包括 AWS Bedrock、NVIDIA NIM 和各类中转服务，复制 API Key 即可一键导入。
+</Callout>
+
+<Tabs tabs={['添加供应商', '切换供应商', '系统托盘']}>
+  <TabItem>
+    **添加新供应商**：
+    1. 点击"添加供应商"按钮
+    2. 选择预设或创建自定义配置
+    3. 粘贴 API Key
+    4. 自动生成完整配置
+  </TabItem>
+  <TabItem>
+    **切换模型**：
+    - 主界面：选择供应商 → 点击"启用"
+    - 系统托盘：直接点击供应商名称（立即生效）
+    - 无需重启终端，配置实时生效
+  </TabItem>
+  <TabItem>
+    **快速访问**：
+    从系统托盘菜单即时切换供应商，无需打开完整应用。支持拖拽排序，个性化设置常用供应商。
+  </TabItem>
+</Tabs>
+
+### 2.3 MCP 与 Skills 统一管理
+
+<Callout type="info" title="核心亮点">
+CC Switch 最强大的功能之一：一个面板管理四个应用的 MCP 服务器和 Skills，支持双向同步。
+</Callout>
+
+**MCP 管理：**
+- 点击"MCP"按钮 → 通过模板或自定义配置添加服务器
+- 支持 Deep Link 导入 (`ccswitch://`)
+- 切换时自动同步到各应用的配置文件
+
+**Skills 管理：**
+- 从 GitHub 仓库一键安装
+- 自定义仓库管理
+- 支持软链接和文件复制两种模式
+
+---
+
+## 第三章：代理与故障转移
+
+### 3.1 代理配置
+
+<Steps>
+  <div>
+    ### 本地代理热切换
+
+    CC Switch 内置代理格式转换、自动故障转移、熔断器、供应商健康监控和整流器功能。
+  </div>
+  <div>
+    ### 应用级代理
+
+    独立为 Claude、Codex 或 Gemini 配置代理，具体到单个供应商，实现精细化控制。
+  </div>
+  <div>
+    ### 健康监控
+
+    自动监控各供应商服务状态，故障时自动切换到备用供应商，保障工作连续性。
+  </div>
+</Steps>
+
+### 3.2 故障转移策略
+
+<Callout type="warning" title="稳定性保障">
+配置故障转移后，当主供应商不可用时，系统会自动切换到备用供应商，无需手动干预。
+</Callout>
+
+**推荐配置**：
+- 主供应商 + 2 个备用供应商
+- 设置合理的超时时间和重试次数
+- 启用熔断器防止雪崩效应
+
+---
+
+## 第四章：claude.md 个人配置
+
+### 4.1 典型配置模板
+
+<Quote author="配置示例" title="研发经理">
+
+```markdown
+# 关于我
+[我的名字叫 XXX / 身份是一名研发经理 / 做过X年市场总监，X年技术经理]。我用 Claude Code 做[程序开发]和[博文写作]。
+
+# 思维原则
+所有决策从问题本质出发，不因「惯例如此」照搬。回到问题本身:要解决什么?最直接的路径是什么?从零设计会怎么做?
+
+# 约束先行
+无论开发项目还是知识管理项目，第一步永远是建规则:新项目先写 CLAUDE.md，新目录先定结构约定。
+
+# 沟通方式
+- 默认中文，代码、命令、变量名用英文
+- 结论先行，再给理由
+- 遇到模糊需求，先给最合理的方案，再问要不要调整
+
+# 自主边界 (红线，必须先问我)
+- 删除文件、目录或 git 历史
+- 修改 .env、密钥、token、CI/CD 配置
+- git push、git rebase、git reset --hard
+- 安装新的全局依赖或修改系统配置
+- 公开发布 (npm publish、部署到生产、发文章等)
+
+# 通用工程纪律
+- 改完主动跑验证，不要只改不验
+- 不要为了让代码跑起来注释掉报错或加绕过标记
+- 密钥、token、密码不进代码、不进 commit、不进日志
+- 大改动前先出方案，我确认后再动手
+```
+
+</Quote>
+
+### 4.2 配置最佳实践
+
+<Callout type="tip" title="配置建议">
+分层配置：项目级 CLAUDE.md + 全局默认配置
+定期更新：随着使用习惯调整配置
+版本控制：将 claude.md 纳入版本管理
+安全第一：红线规则一定要明确，避免误操作
+</Callout>
+---
+
+## 第五章：使用场景与技巧
+
+### 5.1 日常开发场景
+
+<Tabs tabs={['代码开发', '代码审查', '问题排查']}>
+  <TabItem>
+    **代码开发**：
+    - 描述需求，让 Claude Code 生成代码框架
+    - 迭代优化，逐步完善功能
+    - 自动生成测试用例
+    - 配合 MCP 获取上下文信息
+  </TabItem>
+  <TabItem>
+    **代码审查**：
+    - 使用 `/review` 命令启动代码审查
+    - 获取代码质量建议
+    - 自动发现潜在问题和安全漏洞
+  </TabItem>
+  <TabItem>
+    **问题排查**：
+    - 粘贴错误日志，让 AI 分析根因
+    - 生成调试方案
+    - 自动修复常见问题
+  </TabItem>
+</Tabs>
+
+### 5.2 写作辅助场景
+
+<Callout type="info" title="写作技巧">
+Claude Code 不仅能写代码，还能辅助写作——博客文章、技术文档、项目报告都能胜任。
+</Callout>
+
+**写作工作流**：
+1. 提供文章大纲或要点
+2. 让 Claude Code 生成初稿
+3. 迭代修改，完善内容
+4. 自动检查语法和格式
+
+---
+
+## 结语：AI 编程的未来
+
+<Quote author="工具总结" title="效率提升">
+Claude Code + CC Switch 的组合，实现了 AI 编程工具的统一管理和高效使用。一个负责编码，一个负责调度，配合天衣无缝。
+</Quote>
+
+> **关键收获**：选择合适的工具只是第一步，更重要的是建立规范的使用流程和配置习惯。CC Switch 解决了"切换成本"问题，让你可以专注于创造价值本身。
+
+<Callout type="note">
+本文整理自 Claude Code 和 CC Switch 官方文档及个人使用经验，工具详情请查阅官方用户手册。
+</Callout>

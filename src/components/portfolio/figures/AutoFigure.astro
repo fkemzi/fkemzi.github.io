@@ -1,0 +1,94 @@
+<svg
+    class="sv-figure"
+    viewBox="0 0 640 400"
+    role="img"
+    aria-label="汽车集团私有云云管示意：组织、业务系统、项目多层级权限模型，连接到购物车式服务目录，并对接 ITSM、IAM、堡垒机与分布式存储协议。"
+    xmlns="http://www.w3.org/2000/svg"
+>
+    <!-- permission tree -->
+    <rect x="24" y="20" width="220" height="268" rx="16" fill="#FFFFFF" stroke="#13171D" stroke-width="1.5"></rect>
+    <text x="40" y="44" class="f-cn" font-size="11.2" font-weight="700" fill="#13171D">多层级权限模型</text>
+    <text x="40" y="58" class="f-mono" font-size="7.2" letter-spacing="0.07em" fill="#616872">ORG → SYSTEM → PROJECT</text>
+
+    <rect x="40" y="70" width="188" height="202" rx="12" fill="#FFF8E7" stroke="#13171D" stroke-width="1.2"></rect>
+    <text x="52" y="88" class="f-mono" font-size="7.8" letter-spacing="0.05em" fill="#8A6412">集团 / GROUP</text>
+    <rect x="56" y="96" width="156" height="160" rx="11" fill="#F8E3B4" stroke="#13171D" stroke-width="1.2"></rect>
+    <text x="68" y="114" class="f-mono" font-size="7.8" letter-spacing="0.05em" fill="#13171D">业务系统 / SYSTEM</text>
+    <rect x="72" y="122" width="124" height="120" rx="10" fill="#FFFFFF" stroke="#13171D" stroke-width="1.2"></rect>
+    <text x="84" y="140" class="f-mono" font-size="7.8" letter-spacing="0.05em" fill="#13171D">项目 / PROJECT</text>
+
+    <rect x="84" y="150" width="100" height="20" rx="10" fill="#F4F1EA" stroke="#13171D" stroke-width="0.9"></rect>
+    <circle cx="96" cy="160" r="3" fill="#2A43E0"></circle>
+    <text x="105" y="163.4" class="f-cn" font-size="8.8" fill="#13171D">项目管理员</text>
+    <rect x="84" y="176" width="100" height="20" rx="10" fill="#F4F1EA" stroke="#13171D" stroke-width="0.9"></rect>
+    <circle cx="96" cy="186" r="3" fill="#8A6412"></circle>
+    <text x="105" y="189.4" class="f-cn" font-size="8.8" fill="#13171D">运维成员</text>
+    <rect x="84" y="202" width="100" height="20" rx="10" fill="#F4F1EA" stroke="#13171D" stroke-width="0.9"></rect>
+    <circle cx="96" cy="212" r="3" fill="#E48765"></circle>
+    <text x="105" y="215.4" class="f-cn" font-size="8.8" fill="#13171D">只读成员</text>
+
+    <!-- arrows -->
+    <line x1="248" y1="150" x2="266" y2="150" stroke="#13171D" stroke-width="1.6"></line>
+    <polygon points="266,144.5 276,150 266,155.5" fill="#13171D"></polygon>
+    <line x1="436" y1="150" x2="454" y2="150" stroke="#13171D" stroke-width="1.6"></line>
+    <polygon points="454,144.5 464,150 454,155.5" fill="#13171D"></polygon>
+
+    <!-- service catalog -->
+    <rect x="276" y="20" width="156" height="268" rx="16" fill="#FFFFFF" stroke="#13171D" stroke-width="1.5"></rect>
+    <text x="290" y="44" class="f-cn" font-size="11.2" font-weight="700" fill="#13171D">服务目录</text>
+    <text x="290" y="58" class="f-mono" font-size="7.2" letter-spacing="0.05em" fill="#616872">SELF-SERVICE CATALOG</text>
+
+    <rect x="290" y="72" width="128" height="46" rx="10" fill="#F4F1EA" stroke="#13171D" stroke-width="1"></rect>
+    <rect x="298" y="84" width="22" height="22" rx="6" fill="#2A43E0"></rect>
+    <path d="M309 89v12M303 95h12" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"></path>
+    <text x="328" y="94" class="f-cn" font-size="9.4" font-weight="700" fill="#13171D">云主机 × 2</text>
+    <text x="328" y="107" class="f-mono" font-size="6.8" letter-spacing="0.05em" fill="#616872">COMPUTE</text>
+
+    <rect x="290" y="126" width="128" height="46" rx="10" fill="#F4F1EA" stroke="#13171D" stroke-width="1"></rect>
+    <rect x="298" y="138" width="22" height="22" rx="6" fill="#F1B03A"></rect>
+    <path d="M309 143v12M303 149h12" stroke="#13171D" stroke-width="1.6" stroke-linecap="round"></path>
+    <text x="328" y="148" class="f-cn" font-size="9.4" font-weight="700" fill="#13171D">对象存储 1TB</text>
+    <text x="328" y="161" class="f-mono" font-size="6.8" letter-spacing="0.05em" fill="#616872">STORAGE</text>
+
+    <rect x="290" y="180" width="128" height="46" rx="10" fill="#F4F1EA" stroke="#13171D" stroke-width="1"></rect>
+    <rect x="298" y="192" width="22" height="22" rx="6" fill="#E48765"></rect>
+    <path d="M309 197v12M303 203h12" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"></path>
+    <text x="328" y="202" class="f-cn" font-size="9.4" font-weight="700" fill="#13171D">GPU 实例 × 1</text>
+    <text x="328" y="215" class="f-mono" font-size="6.8" letter-spacing="0.05em" fill="#616872">AI COMPUTE</text>
+
+    <rect x="290" y="238" width="128" height="30" rx="15" fill="#13171D"></rect>
+    <text x="354" y="256.6" text-anchor="middle" class="f-cn" font-size="9.2" font-weight="700" fill="#FFFFFF">购物车式 · 一站式申请</text>
+
+    <!-- integrations -->
+    <rect x="464" y="20" width="152" height="268" rx="16" fill="#13171D"></rect>
+    <text x="480" y="44" class="f-cn" font-size="11.2" font-weight="700" fill="#FFFFFF">统一对接</text>
+    <text x="480" y="58" class="f-mono" font-size="7.2" letter-spacing="0.07em" fill="#98A2B3">INTEGRATIONS</text>
+
+    <rect x="480" y="80" width="120" height="32" rx="9" fill="#1C232C" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"></rect>
+    <circle cx="494" cy="96" r="3.2" fill="#2A43E0"></circle>
+    <text x="505" y="99.4" class="f-cn" font-size="9" fill="#FFFFFF">ITSM 统一审批</text>
+
+    <rect x="480" y="122" width="120" height="32" rx="9" fill="#1C232C" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"></rect>
+    <circle cx="494" cy="138" r="3.2" fill="#F1B03A"></circle>
+    <text x="505" y="141.4" class="f-cn" font-size="9" fill="#FFFFFF">IAM 统一单点登录</text>
+
+    <rect x="480" y="164" width="120" height="32" rx="9" fill="#1C232C" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"></rect>
+    <circle cx="494" cy="180" r="3.2" fill="#E48765"></circle>
+    <text x="505" y="183.4" class="f-cn" font-size="9" fill="#FFFFFF">堡垒机运维接入</text>
+
+    <line x1="480" y1="212" x2="600" y2="212" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1"></line>
+    <text x="480" y="229" class="f-mono" font-size="7" letter-spacing="0.07em" fill="#98A2B3">STORAGE PROTOCOL</text>
+    <rect x="480" y="238" width="120" height="24" rx="12" fill="#F1B03A"></rect>
+    <text x="540" y="254" text-anchor="middle" class="f-mono" font-size="8.2" font-weight="700" fill="#13171D">私有云平台</text>
+    <text x="480" y="279" class="f-mono" font-size="7.4" fill="#F1B03A">× 分布式存储 Vhost 对接</text>
+
+    <!-- bottom banner -->
+    <rect x="24" y="304" width="592" height="76" rx="16" fill="#FFFFFF" stroke="#13171D" stroke-width="1.5"></rect>
+    <rect x="40" y="318" width="54" height="48" rx="10" fill="#2A43E0"></rect>
+    <text x="67" y="341" text-anchor="middle" class="f-mono" font-size="11.4" font-weight="700" fill="#FFFFFF">一期</text>
+    <text x="67" y="355" text-anchor="middle" class="f-mono" font-size="6.8" letter-spacing="0.08em" fill="#FFFFFF" opacity="0.85">2025</text>
+    <text x="108" y="337" class="f-cn" font-size="11.2" font-weight="700" fill="#13171D">一期上线并推广至集团各部门，年内完成交付</text>
+    <text x="108" y="355" class="f-cn" font-size="9.2" fill="#4C5361">客户出具致谢信，并启动二期与边缘节点纳管规划</text>
+    <rect x="474" y="326" width="126" height="28" rx="14" fill="#FFF3D6" stroke="#13171D" stroke-width="1.2"></rect>
+    <text x="537" y="344" text-anchor="middle" class="f-cn" font-size="9.4" font-weight="700" fill="#13171D">客户致谢信 ✓</text>
+</svg>

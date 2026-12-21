@@ -1,0 +1,101 @@
+---
+import { site } from "@/data/portfolio";
+---
+
+<section class="pf-contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+        <div class="contact-panel reveal">
+            <div class="contact-glow" aria-hidden="true"></div>
+            <div class="contact-main">
+                <p class="kicker kicker--dark mono"><span class="kicker-no">06</span> / 联系 CONTACT</p>
+                <p class="contact-serif">Open to <em>new roles.</em></p>
+                <h2 class="contact-title" id="contact-title">有合适的机会，<br />欢迎邮件联系。</h2>
+                <p class="contact-lead">
+                    目前在看云平台与 AI 应用方向的产品研发管理岗位。完整简历和项目材料可邮件索取，合肥本地或远程均可。
+                </p>
+            </div>
+
+            <div class="contact-side">
+                <a class="mail-button" href={`mailto:${site.email}`}>
+                    <span class="mail-label mono">EMAIL / 写信给我</span>
+                    <span class="mail-value">{site.email}</span>
+                    <span class="mail-arrow" aria-hidden="true">↗</span>
+                </a>
+                <button class="copy-button mono" type="button" data-copy={site.email}>
+                    <span class="copy-text">复制邮箱</span>
+                </button>
+
+                <dl class="contact-facts">
+                    <div>
+                        <dt class="mono">坐标</dt>
+                        <dd>{site.location}</dd>
+                    </div>
+                    <div>
+                        <dt class="mono">状态</dt>
+                        <dd><i class="live-dot live-dot--light" aria-hidden="true"></i>{site.status}</dd>
+                    </div>
+                    <div>
+                        <dt class="mono">方向</dt>
+                        <dd>产品研发管理 / 云平台 / AI 应用</dd>
+                    </div>
+                    <div>
+                        <dt class="mono">回复</dt>
+                        <dd>通常 24 小时内</dd>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer class="pf-footer">
+    <div class="wrap pf-footer-inner">
+        <p class="mono">© {site.edition} {site.name} {site.latin} · 合肥</p>
+        <p class="pf-footer-mid mono">产品研发经理 / 云计算 · 政企 B 端 · 平台型产品</p>
+        <div class="pf-footer-right">
+            {
+                site.github && (
+                    <a class="mono" href={site.github} target="_blank" rel="noopener noreferrer">
+                        GITHUB ↗
+                    </a>
+                )
+            }
+            <a class="mono back-top" href="#top">回到顶部 ↑</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    const copyBtn = document.querySelector<HTMLButtonElement>(".copy-button");
+    const copyText = copyBtn?.querySelector<HTMLElement>(".copy-text");
+
+    const fallbackCopy = (text: string) => {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            document.execCommand("copy");
+        } finally {
+            document.body.removeChild(ta);
+        }
+    };
+
+    copyBtn?.addEventListener("click", async () => {
+        const text = copyBtn.dataset.copy ?? "";
+        try {
+            await navigator.clipboard.writeText(text);
+        } catch {
+            fallbackCopy(text);
+        }
+        copyBtn.classList.add("is-copied");
+        if (copyText) copyText.textContent = "已复制 ✓";
+        window.setTimeout(() => {
+            copyBtn.classList.remove("is-copied");
+            if (copyText) copyText.textContent = "复制邮箱";
+        }, 1800);
+    });
+</script>

@@ -1,0 +1,90 @@
+---
+import type { Project } from "@/data/portfolio";
+import EnergyFigure from "./figures/EnergyFigure.astro";
+import AutoFigure from "./figures/AutoFigure.astro";
+import CampusFigure from "./figures/CampusFigure.astro";
+import RailFigure from "./figures/RailFigure.astro";
+
+interface Props {
+    project: Project;
+    delay?: number;
+}
+
+const { project, delay = 0 } = Astro.props;
+
+const figures = {
+    energy: EnergyFigure,
+    auto: AutoFigure,
+    campus: CampusFigure,
+    rail: RailFigure,
+};
+const Figure = figures[project.figure];
+const reversed = project.index === "02" || project.index === "04";
+---
+
+<article
+    class:list={["project-row", `project-row--${project.tone}`, { "is-reversed": reversed }, "reveal"]}
+    style={`--d:${delay}ms`}
+    aria-labelledby={`project-${project.id}`}
+>
+    <div class="project-info">
+        <header class="project-head">
+            <p class="project-index mono">
+                <span class="project-no">{project.index}</span>
+                <span class="project-slash">/</span>
+                {project.sector}
+            </p>
+            <h3 class="project-title" id={`project-${project.id}`}>{project.title}</h3>
+            <p class="project-en mono">{project.titleEn}</p>
+        </header>
+
+        <p class="project-summary">{project.summary}</p>
+
+        <dl class="project-facts">
+            {
+                project.facts.map((f) => (
+                    <div>
+                        <dt class="mono">{f.label}</dt>
+                        <dd>{f.value}</dd>
+                    </div>
+                ))
+            }
+        </dl>
+
+        <ul class="project-highlights">
+            {
+                project.highlights.map((h, i) => (
+                    <li>
+                        <span class="mono" aria-hidden="true">0{i + 1}</span>
+                        <p>{h}</p>
+                    </li>
+                ))
+            }
+        </ul>
+
+        <footer class="project-foot">
+            <p class="project-outcome">
+                <span class="mono">MILESTONE</span>
+                {project.outcome}
+            </p>
+            <ul class="tag-list" aria-label="关键词">
+                {project.tags.map((t) => <li>{t}</li>)}
+            </ul>
+        </footer>
+    </div>
+
+    <figure class="project-visual">
+        <figcaption class="visual-head mono">
+            <span>FIG. {project.index} — {project.titleEn}</span>
+            <span class="visual-head-dot" aria-hidden="true"></span>
+            <span>{project.sector.split(" · ")[0]}</span>
+        </figcaption>
+        <div class="visual-stage">
+            <Figure />
+        </div>
+        <div class="visual-foot mono">
+            <span>{project.figCaption[0]}</span>
+            <span>{project.figCaption[1]}</span>
+        </div>
+    </figure>
+</article>

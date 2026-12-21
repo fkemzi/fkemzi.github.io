@@ -1,0 +1,98 @@
+---
+import "../styles/portfolio.css";
+import Nav from "@/components/portfolio/Nav.astro";
+import Footer from "@/components/portfolio/Footer.astro";
+import { site } from "@/data/portfolio";
+
+interface Props {
+    title?: string;
+    description?: string;
+    image?: string;
+}
+
+const {
+    title = `${site.name} — ${site.role}｜云计算 · 政企 B 端 · 平台型产品`,
+    description = "马钰，产品研发经理。十年 IT 行业经验，专注多云管理、智算平台与 AI 应用的产品研发，以及政企客户的项目交付。",
+    image = "/og-home.jpg",
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin);
+const ogImage = new URL(image, Astro.site ?? Astro.url.origin);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{title}</title>
+        <meta name="description" content={description} />
+        <meta name="author" content={site.name} />
+        <meta name="theme-color" content="#EBE8E0" />
+        <link rel="canonical" href={canonical.href} />
+        <link rel="sitemap" href="/sitemap-index.xml" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" href="/favicon.png" />
+        <link rel="alternate" type="application/rss+xml" title={`${site.name} 的笔记`} href={new URL("feed.xml", Astro.url.origin)} />
+
+        <link rel="preload" href="/fonts/NotoSerifSC-subset.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/NotoSansSC-subset.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/SpaceGrotesk.woff2" as="font" type="font/woff2" crossorigin />
+        <link rel="preload" href="/fonts/JetBrainsMono.woff2" as="font" type="font/woff2" crossorigin />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:locale" content="zh_CN" />
+        <meta property="og:site_name" content={`${site.name} · ${site.role}`} />
+        <meta property="og:title" content={title} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical.href} />
+        <meta property="og:image" content={ogImage.href} />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={ogImage.href} />
+        <noscript><style>.reveal{opacity:1 !important}</style></noscript>
+
+        <script type="application/ld+json" set:html={JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Person",
+            name: site.name,
+            alternateName: site.latin,
+            jobTitle: site.role,
+            email: `mailto:${site.email}`,
+            address: { "@type": "PostalAddress", addressLocality: "合肥", addressCountry: "CN" },
+            knowsAbout: ["云计算", "多云管理", "智算平台", "AI 应用落地", "研发管理", "政企项目交付"],
+        })} />
+    </head>
+    <body class="pf">
+        <a class="skip-link" href="#main">跳到主要内容</a>
+        <Nav />
+        <main id="main">
+            <slot />
+        </main>
+        <Footer />
+
+        <script>
+            // 一次性淡入上移：进入视口后加 .is-in，随后取消观察，不重复触发
+            const revealEls = document.querySelectorAll<HTMLElement>(".reveal");
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            if (reduceMotion || !("IntersectionObserver" in window)) {
+                revealEls.forEach((el) => el.classList.add("is-in"));
+            } else {
+                const io = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add("is-in");
+                                io.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
+                );
+                revealEls.forEach((el) => io.observe(el));
+            }
+        </script>
+    </body>
+</html>

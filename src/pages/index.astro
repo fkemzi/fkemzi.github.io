@@ -1,0 +1,407 @@
+---
+import PortfolioLayout from "@/layouts/PortfolioLayout.astro";
+import HeroConsole from "@/components/portfolio/figures/HeroConsole.astro";
+import ProjectRow from "@/components/portfolio/ProjectRow.astro";
+import { site, hero, projects, moreWork, capabilities, method, experience, credentials } from "@/data/portfolio";
+import { getCollection } from "astro:content";
+
+const allPosts = await getCollection("post");
+const formatPostDate = (raw: string) => {
+    const [m, d, y] = raw.split("/");
+    return { iso: `${y}-${m?.padStart(2, "0")}-${d?.padStart(2, "0")}`, label: `${y}.${m}` };
+};
+const latestPosts = allPosts
+    .map((entry) => ({
+        slug: entry.id,
+        title: entry.data.title,
+        tags: entry.data.tags,
+        frontmatter: entry.data.frontmatter,
+        ...formatPostDate(entry.data.date),
+        ts: new Date(entry.data.date).getTime(),
+    }))
+    .sort((a, b) => b.ts - a.ts)
+    .slice(0, 4);
+
+const totalPosts = allPosts.length;
+const totalTags = new Set(allPosts.flatMap((p) => p.data.tags)).size;
+---
+
+<PortfolioLayout>
+    <!-- ============ HERO / 个人简介概览 ============ -->
+    <section class="hero" id="profile" aria-labelledby="hero-title">
+        <div class="wrap">
+            <div class="hero-kicker mono reveal">
+                <span>{hero.kickerLeft}</span>
+                <span class="hero-kicker-right"><i class="live-dot" aria-hidden="true"></i>{hero.kickerRight}</span>
+            </div>
+
+            <div class="bento">
+                <!-- 01 身份 -->
+                <article class="b-card card-identity reveal" style="--d:0ms">
+                    <div class="card-label mono">
+                        <span>01 / 身份 IDENTITY</span>
+                        <span>{site.latin}</span>
+                    </div>
+                    <div class="identity-scene">
+                        <div class="identity-pattern" aria-hidden="true"></div>
+                        <div class="identity-name">
+                            <p class="mono identity-role">{site.role} / {site.roleEn}</p>
+                            <p class="identity-big" aria-hidden="true">马钰</p>
+                        </div>
+                        <div class="identity-art">
+                            <HeroConsole />
+                        </div>
+                        <span class="identity-stamp mono" aria-hidden="true">MY / 26</span>
+                    </div>
+                    <p class="identity-footnote">{hero.footnote}</p>
+                </article>
+
+                <!-- 02 概览 -->
+                <article class="b-card card-statement reveal" style="--d:70ms">
+                    <div class="card-label mono">
+                        <span>02 / 概览 PROFILE</span>
+                        <span class="status"><i class="live-dot" aria-hidden="true"></i>{site.status}</span>
+                    </div>
+                    <div class="statement-body">
+                        <h1 class="statement-title" id="hero-title">
+                            {hero.headlineTop}<br />
+                            {hero.headlineBottomLead}<span class="accent-word">{hero.headlineAccent}</span>{hero.headlineTail}
+                        </h1>
+                        <p class="statement-lead">{hero.intro}</p>
+                        <div class="statement-actions">
+                            <a class="btn btn-primary" href="#work">查看精选项目 <span class="arrow" aria-hidden="true">↓</span></a>
+                            <a class="btn btn-ghost" href="#contact">聊聊机会 <span class="arrow" aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- 03 工作手记 -->
+                <article class="b-card card-note reveal" style="--d:140ms">
+                    <div class="card-label card-label--dark mono">
+                        <span>{hero.fieldNote.label}</span>
+                        <span>{hero.fieldNote.index}</span>
+                    </div>
+                    <div class="note-body">
+                        <span class="note-mark serif" aria-hidden="true">“</span>
+                        <blockquote class="note-quote">{hero.fieldNote.quote}</blockquote>
+                        <p class="note-text">{hero.fieldNote.body}</p>
+                    </div>
+                    <a class="note-link" href={hero.fieldNote.linkHref}>
+                        {hero.fieldNote.linkText} <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                </article>
+
+                <!-- 04 数字 -->
+                <article class="b-card card-numbers reveal" style="--d:180ms">
+                    <div class="card-label mono">
+                        <span>03 / 数字 AT A GLANCE</span>
+                        <span>2024 — 2026</span>
+                    </div>
+                    <div class="stat-grid">
+                        {
+                            hero.stats.map((s) => (
+                                <div class="stat">
+                                    <p class="stat-value">
+                                        {s.value}<span class="stat-unit">{s.unit}</span>
+                                    </p>
+                                    <p class="stat-label">{s.label}</p>
+                                </div>
+                            ))
+                        }
+                    </div>
+                </article>
+
+                <!-- 05 当前关注 -->
+                <article class="b-card card-focus reveal" style="--d:220ms">
+                    <div class="card-label mono">
+                        <span>04 / {hero.focus.label}</span>
+                        <span class="status"><i class="live-dot" aria-hidden="true"></i>{hero.focus.title}</span>
+                    </div>
+                    <div class="focus-body">
+                        <div class="focus-copy">
+                            <h2 class="focus-title">在看云平台与<br /><span>AI 应用</span>方向的机会</h2>
+                            <p class="focus-text">{hero.focus.body}</p>
+                            <ul class="tag-list" aria-label="关注方向">
+                                {hero.focus.tags.map((t) => <li>{t}</li>)}
+                            </ul>
+                        </div>
+                        <ol class="pipeline" aria-label="工作方式：从需求到移交">
+                            {
+                                hero.focus.pipeline.map((p, i) => (
+                                    <li>
+                                        <span class="mono" aria-hidden="true">0{i + 1}</span>
+                                        <strong>{p}</strong>
+                                    </li>
+                                ))
+                            }
+                        </ol>
+                    </div>
+                </article>
+
+                <!-- 06 专长 -->
+                <article class="b-card card-expertise reveal" style="--d:260ms">
+                    <div class="card-label mono">
+                        <span>05 / 专长 EXPERTISE</span>
+                        <span>04 组</span>
+                    </div>
+                    <ul class="expertise-list">
+                        {
+                            hero.expertise.map((e) => (
+                                <li class={`xp xp--${e.tone}`}>
+                                    <span class="mono xp-no" aria-hidden="true">{e.no}</span>
+                                    <span class="xp-copy">
+                                        <strong>{e.title}</strong>
+                                        <span>{e.desc}</span>
+                                    </span>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </article>
+            </div>
+
+            <div class="hero-marks mono reveal" aria-hidden="true">
+                <span>SCROLL ↓ 向下浏览</span>
+                <span>N 31°49′ / E 117°14′ · HEFEI</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 02 精选项目 ============ -->
+    <section class="pf-section pf-work" id="work">
+        <div class="wrap">
+            <header class="sec-head reveal">
+                <div class="sec-head-main">
+                    <p class="kicker mono"><span class="kicker-no">02</span> / 精选项目 SELECTED WORK</p>
+                    <h2 class="sec-title">近两年主导的<br />四个政企项目。</h2>
+                </div>
+                <div class="sec-head-side">
+                    <p class="sec-note">2024 — 2026 · 政企云 / 智算 / 信创</p>
+                    <p class="sec-note sec-note--muted">应保密要求，客户名称与商业数据已隐去，只保留角色、方法与结果。</p>
+                </div>
+            </header>
+
+            <div class="project-list">
+                {
+                    projects.map((project, i) => (
+                        <ProjectRow project={project} delay={(i % 2) * 60} />
+                    ))
+                }
+            </div>
+
+            <div class="more-work reveal">
+                <div class="more-head">
+                    <h3 class="more-title">其他项目 <span class="mono">/ ALSO DELIVERED</span></h3>
+                    <p class="more-note mono">6 MORE PROJECTS · 2016 — 2025</p>
+                </div>
+                <ul class="more-grid">
+                    {
+                        moreWork.map((m, i) => (
+                            <li class="more-item">
+                                <span class="mono more-no" aria-hidden="true">0{i + 1}</span>
+                                <span class="more-copy">
+                                    <strong>{m.title}</strong>
+                                    <span>{m.note}</span>
+                                </span>
+                                <span class="mono more-year">{m.year}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 03 能力经验（深色） ============ -->
+    <section class="pf-dark" id="capabilities">
+        <div class="wrap">
+            <header class="sec-head sec-head--dark reveal">
+                <div class="sec-head-main">
+                    <p class="kicker kicker--dark mono"><span class="kicker-no">03</span> / 能力经验 CAPABILITIES</p>
+                    <h2 class="sec-title">产品、研发、交付，<br />以及技术判断。</h2>
+                </div>
+                <div class="sec-head-side">
+                    <p class="sec-note">产品规划 / 研发管理 / 项目交付 / AI 应用</p>
+                    <p class="sec-note sec-note--muted">按四类职责整理的具体工作与结果。</p>
+                </div>
+            </header>
+
+            <div class="summary-strip reveal">
+                <div class="summary-item">
+                    <span class="mono">角色跨度</span>
+                    <strong>营销 → 医疗 IT → 云与 AI</strong>
+                </div>
+                <div class="summary-item">
+                    <span class="mono">团队规模</span>
+                    <strong>0 → 1 组建 · 3 → 6+ 人 · 并行 6+ 项目</strong>
+                </div>
+                <div class="summary-item">
+                    <span class="mono">交付结果</span>
+                    <strong>20+ 个项目验收 · 6 个科创预研立项</strong>
+                </div>
+            </div>
+
+            <div class="cap-grid">
+                {
+                    capabilities.map((c, i) => (
+                        <article class="cap-card reveal" style={`--d:${i * 70}ms`}>
+                            <div class="cap-head mono">
+                                <span class="cap-no">{c.no}</span>
+                                <span>{c.en}</span>
+                                <span class="cap-cn">{c.cn}</span>
+                            </div>
+                            <h3 class="cap-title">{c.title}</h3>
+                            <p class="cap-body">{c.body}</p>
+                            <ul class="cap-points">
+                                {c.points.map((p) => <li>{p}</li>)}
+                            </ul>
+                            <div class="cap-output">
+                                <span class="mono">{c.outputLabel}</span>
+                                <strong>{c.output}</strong>
+                            </div>
+                        </article>
+                    ))
+                }
+            </div>
+
+            <!-- 工作方法 -->
+            <div class="method reveal" id="method" aria-labelledby="method-title">
+                <div class="method-head">
+                    <p class="kicker kicker--dark mono"><span class="kicker-no">03.1</span> / 工作方法 HOW I DELIVER</p>
+                    <h3 class="method-title" id="method-title">听、定、拆、交<span class="serif method-dots">…</span></h3>
+                    <p class="method-note">从需求到移交的四个固定步骤，每个项目都会执行。</p>
+                </div>
+                <ol class="method-list">
+                    {
+                        method.map((m) => (
+                            <li class="method-step">
+                                <div class="method-step-top">
+                                    <span class="method-cn" aria-hidden="true">{m.cn}</span>
+                                    <span class="mono method-en">{m.no} / {m.en}</span>
+                                </div>
+                                <h4 class="method-step-title">{m.title}</h4>
+                                <p class="method-step-body">{m.body}</p>
+                            </li>
+                        ))
+                    }
+                </ol>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 04 经历 ============ -->
+    <section class="pf-section pf-experience" id="experience">
+        <div class="wrap">
+            <header class="sec-head reveal">
+                <div class="sec-head-main">
+                    <p class="kicker mono"><span class="kicker-no">04</span> / 经历 EXPERIENCE</p>
+                    <h2 class="sec-title">从品牌营销到云产品研发，<br />四段职业经历。</h2>
+                </div>
+                <div class="sec-head-side">
+                    <p class="sec-note">2013 — 2026 · 合肥 / 上海</p>
+                    <p class="sec-note sec-note--muted">2016 年进入 IT 行业，先后从事医疗信息化与云计算产品研发。</p>
+                </div>
+            </header>
+
+            <div class="timeline">
+                {
+                    experience.map((job, i) => (
+                        <article class="job reveal" style={`--d:${(i % 2) * 60}ms`}>
+                            <div class="job-side">
+                                <p class="job-period mono">{job.period}</p>
+                                <p class="job-index mono" aria-hidden="true">0{i + 1} / 04</p>
+                            </div>
+                            <div class="job-main">
+                                <div class="job-top">
+                                    <h3 class="job-company">{job.company}</h3>
+                                    <span class="job-role">{job.role}</span>
+                                </div>
+                                <p class="job-scope">{job.scope}</p>
+                                <ul class="job-points">
+                                    {job.points.map((p) => <li>{p}</li>)}
+                                </ul>
+                                <ul class="tag-list" aria-label="关键词">
+                                    {job.tags.map((t) => <li>{t}</li>)}
+                                </ul>
+                            </div>
+                        </article>
+                    ))
+                }
+            </div>
+
+            <div class="credentials reveal">
+                <div class="cred-block">
+                    <h3 class="cred-title mono">教育背景 / EDUCATION</h3>
+                    <ul class="cred-list">
+                        {
+                            credentials.education.map((e) => (
+                                <li>
+                                    <strong>{e.school}</strong>
+                                    <span>{e.major}</span>
+                                    <span class="mono cred-meta">{e.period}</span>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+                <div class="cred-block">
+                    <h3 class="cred-title mono">资质与荣誉 / RECOGNITION</h3>
+                    <ul class="cred-list">
+                        {
+                            credentials.certs.map((c) => (
+                                <li>
+                                    <strong>{c.name}</strong>
+                                    <span>{c.meta}</span>
+                                </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ 05 写作 ============ -->
+    <section class="pf-section pf-notes" id="notes">
+        <div class="wrap">
+            <header class="sec-head reveal">
+                <div class="sec-head-main">
+                    <p class="kicker mono"><span class="kicker-no">05</span> / 写作 NOTES</p>
+                    <h2 class="sec-title">技术笔记，<br />以及项目复盘。</h2>
+                </div>
+                <div class="sec-head-side">
+                    <p class="sec-note">{totalPosts} 篇笔记 · {totalTags} 个标签</p>
+                    <p class="sec-note sec-note--muted">内容来自实际项目，覆盖云原生、AI 应用、项目管理与职业经历。</p>
+                </div>
+            </header>
+
+            <div class="notes-layout">
+                <div class="notes-list reveal">
+                    {
+                        latestPosts.map((p, i) => (
+                            <a class="note-row" href={`/posts/${p.slug}`}>
+                                <span class="mono note-row-no" aria-hidden="true">0{i + 1}</span>
+                                <span class="note-row-main">
+                                    <span class="note-row-meta mono">
+                                        <time datetime={p.iso}>{p.label}</time>
+                                        <span aria-hidden="true">/</span>
+                                        <span>{p.tags.slice(0, 2).join(" · ")}</span>
+                                    </span>
+                                    <strong class="note-row-title">{p.title}</strong>
+                                    <span class="note-row-desc">{p.frontmatter}</span>
+                                </span>
+                                <span class="note-row-arrow" aria-hidden="true">↗</span>
+                            </a>
+                        ))
+                    }
+                </div>
+                <a class="notes-all reveal" href="/posts" style="--d:120ms">
+                    <span class="mono notes-all-label">ARCHIVE / 全部笔记</span>
+                    <strong class="notes-all-title">{totalPosts} 篇，<br />按时间和主题整理。</strong>
+                    <span class="notes-all-desc">从 2025 年的云原生与 AI 实践，到更早的项目管理复盘。</span>
+                    <span class="notes-all-link">浏览全部笔记 <span class="arrow" aria-hidden="true">→</span></span>
+                </a>
+            </div>
+        </div>
+    </section>
+</PortfolioLayout>
