@@ -13,7 +13,7 @@ export const site = {
     latin: "MA YU",
     role: "产品研发经理",
     roleEn: "Product & R&D Manager",
-    email: "seekma@outlook.com",
+    email: "fkemzi@gmail.com",
     location: "合肥 · 支持远程",
     status: "开放新机会",
     // GitHub 主页，页脚据此显示 GitHub 链接
