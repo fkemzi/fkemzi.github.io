@@ -1,0 +1,665 @@
+---
+title: "0xCodila 长文：用 REA 与 Opus 5.5 逆向工程一切（完整课程）"
+date: "10/12/2026"
+frontmatter: "X 作者 0xCodila 的 REA 完整课程：从洁净室与判例讲起，到安装、第一次逆向、引擎配置、提示词包与真实边界——研究原作，交付自己的实现。"
+tags: ["AI", "智能体", "逆向工程", "开源工具", "0xCodila"]
+image: "../assets/images/codila-rea-cover.jpg"
+---
+
+import Callout from '../components/ui/Callout.astro';
+import Divider from '../components/ui/Divider.astro';
+import Figure from '../components/ui/Figure.astro';
+
+import howReaWorks from '../assets/images/codila-rea-how-rea-works.jpg';
+import whatReaReads from '../assets/images/codila-rea-what-rea-reads.jpg';
+import legalLines from '../assets/images/codila-rea-legal-lines.jpg';
+import installSteps from '../assets/images/codila-rea-install-steps.jpg';
+import firstTrace from '../assets/images/codila-rea-first-trace.jpg';
+import engines from '../assets/images/codila-rea-engines.jpg';
+import rebuilt from '../assets/images/codila-rea-rebuilt.jpg';
+import everydayUse from '../assets/images/codila-rea-everyday-use.jpg';
+import proLoop from '../assets/images/codila-rea-pro-loop.jpg';
+import realLimits from '../assets/images/codila-rea-real-limits.jpg';
+
+<Callout type="note" title="转载说明">
+本文为中文翻译转载。原文出自 X 作者 0xCodila（[@0xCodila](https://x.com/0xCodila)）于 2026 年 10 月 12 日发布的[长文《Reverse Engineering: How to Get Anything for FREE With Most Dangerous Repo & Opus 5.5 (Full Course)》](https://x.com/0xCodila/status/2109623431763292649)，原帖称“REA 是当下互联网上最危险的东西，而 99% 的人根本不知道怎么用”。本站按原文顺序整理译文，保留原文超链接与全部命令，提示词已译为中文，10 张信息图均按原图重绘为中文版；文中引用的他人推文以中文转述并附原帖链接。仅供技术学习与研究交流，版权归原作者所有。作者原文明确强调合法边界：阅读、学习与基于行为自行实现可以，复制代码、破解付费功能与发布他人反编译源码不可以。
+</Callout>
+
+REA 是当下互联网上最危险的东西，而 99% 的人根本不知道怎么用。
+
+你每个月都在为一些应用付费，可它们的功能其实早就躺在你自己的电脑里了。
+
+动效设计软件、Office、TradingView、你的笔记应用等等——全都只是磁盘上的代码。
+
+**而每家公司押注的只有一件事：你永远不会往里面看。**
+
+现在，一个开源仓库用一条命令，就让你的 Claude Code 获得同样的能力。
+
+**在 alpha 之前——订阅我的 Substack 获取更多新鲜 alpha：**
+
+[https://substack.com/@0xcodila](https://substack.com/@0xcodila)
+
+<Divider />
+
+这三天它传遍了全网。「软件完蛋了」「闭源已死」。
+
+> 「Reverse Engineer Anything 😂」「Software is done.」—— [@MatthewBerman](https://x.com/MatthewBerman/status/2108245653843509415)
+
+> 「闭源已死。REA 让 Claude Code 或 Codex 拆开任何应用，一路深入到二进制层，并解释某个功能到底怎么实现：原生应用、Electron 应用、网站、APK、固件，甚至智能合约字节码；每个结论都给出证据，然后自己做一个同款功能。单日 25,000+ GitHub stars，100% 开源。」—— [@RoundtableSpace](https://x.com/RoundtableSpace/status/2109165852578992582)
+
+大多数人只是看了截图、点了收藏，然后就再也没试过。
+
+**所以在这门完整课程里，我用大白话把一切都讲清楚：**
+
+- 逆向工程到底是什么
+- REA 能读什么，从桌面应用到游戏
+- 对「这不就是偷吗？」的诚实回答
+- 如何按官方文档一步步安装
+- 人们已经复刻出了什么：Adobe、Office、TradingView、游戏
+- 普通人和高手每天怎么用它
+- 一整套可以直接复制粘贴的提示词
+
+**所以先收藏，打开终端，跟着一步步来。**
+
+<Divider />
+
+## 第一部分 · 理解
+
+> **01. 什么是逆向工程（以及 REA 是什么）**
+
+逆向工程其实很简单：
+
+> **你面对一个已经做完的应用，在没有源代码的情况下，弄明白它内部是怎么工作的。**
+
+就这样。你想把一个功能理解到足以解释它、修改它，或者自己做一个版本的程度。
+
+REA（Reverse Engineer Anything）干的正是这件事，只是把最费力的部分交给你的 AI 智能体。官方 README 一句话说清了：
+
+> **「看到一个你喜欢的功能，弄懂它怎么工作，一直追到二进制层。」**
+
+**技术上它是这样的：**
+
+- 一个 **MCP server + CLI**，可以接入 Claude Code、Codex、Cursor、Gemini CLI 等智能体
+- 它**在本地运行**，你的应用不会被上传到任何地方
+- 每个结论都**附带证据**：函数、文件、调用，以及目前仍然未知的部分
+
+你用大白话提问，REA 检查程序，你的智能体解释它、构建你的版本并做测试（[REA repo](https://github.com/morluto/rea)）。
+
+<Figure src={howReaWorks.src} alt="REA 工作流程：你的提问→Claude Code→REA→本地目标应用→证据→你的版本，每个结论都附带证据" />
+
+官网上有最好的例子。比如：为什么在 Windows 计算器里输入 **200 + 10%** 会显示 **220**？
+
+没有 REA，你得手工解码分支、跟踪调用；有了 REA，你只要问。
+
+从代码里得到的答案是：**+** 之后，% 按钮取的是第一个数的百分比，200 的 10% 是 20，所以 200 + 20 = 220；而 **×** 之后，10% 就直接变成 0.1（[rea.tools](https://rea.tools/)）。
+
+又比如 **Chrome 恐龙游戏**为什么会越来越快：速度从 6 开始，每次更新加 0.001，上限是 13。
+
+> **你不需要读代码。你提问，然后得到规则。**
+
+REA 以 MIT 协议开源，作者是 [@morluto](https://x.com/morluto)。首个版本发布于 2026 年 7 月 12 日，三个月后已经在 GitHub 拿下 10 万+ stars。
+
+> 「十月 GitHub 最热仓库：REA（Reverse Engineer Anything）。86.7K stars，仅今天就有 +25K。它让你的 AI 智能体拆开几乎任何应用并告诉你它怎么工作，免费开源。」—— [@celineodier](https://x.com/celineodier/status/2109281121749856655)
+
+<Divider />
+
+> **02. REA 能读什么**
+
+下面是官方清单的大白话版（[What you can analyze](https://github.com/morluto/rea#what-you-can-analyze)）：
+
+- **基于 JavaScript / Electron 的桌面应用**（Notion、Slack、Discord、Obsidian 等），无需额外安装任何东西
+- **网站**：页面结构、脚本、网络请求，需要一个 Chrome 系浏览器
+- **保存的网络流量**（浏览器导出的 HAR 文件）
+- **程序与游戏**（.exe、Mac 应用、老 DOS 游戏）：伪代码、汇编、字符串、调用，需要 Ghidra、Hopper 或 IDA
+- **.NET 应用**：无需额外工具
+- **Android 应用（APK）**：需要 JDK 和 JADX
+- **智能合约字节码**：Linux x64
+- **固件**、WASM、Go 二进制等
+
+**这里有一件几乎没人提起的事：**
+
+很多 Unity 游戏把游戏逻辑直接打包成 **.NET 代码**，而 REA 读 .NET 不需要任何额外工具。
+
+这就是有人把自己买来的 Steam 游戏在 30 分钟内用 Unity 打开的方式：
+
+> 「我刚试了那个爆火的 Reverse Engineer Anything 仓库。它用 Opus 5.5（medium reasoning）反编译了我之前买的一个 Steam 游戏，不到 30 分钟就在 Unity 里跑起来了。完全反编译成了 C#。」—— [@AIWarper](https://x.com/AIWarper/status/2109060856466264566)
+
+现在智能体把整套活都替你干了。
+
+<Figure src={whatReaReads.src} alt="REA 能读什么：JavaScript/Electron、网站、网络抓包、程序与游戏、.NET 应用、Android 应用、智能合约，以及各自所需工具" />
+
+<Divider />
+
+> **03. 等等……这不就是偷窃吗？**
+
+来谈谈房间里那头大象。
+
+REA 爆火那一刻，X 上一半人在喊「盗版」，另一半人在喊「软件已死」。Chamath 甚至在 All-In 节目里说，人们「反编译」了整套 Adobe 套件。
+
+> 「Chamath 称，由于有人反编译了 Adobe 核心产品并发布了开源版本，IP 和软件这周『实际上变得一文不值』。」—— [@firesidealpha](https://x.com/firesidealpha/status/2108761607857992104)
+
+有意思的是，那段视频被挂上了**社区注释**：
+
+> 「那些 Adobe 替代品并不是反编译出来的。开发者称它们为**洁净室重新实现（clean-room reimplementations）**。」
+
+这一条注释就讲清了整个法律博弈。所以我把「洁净室」讲明白，一旦理解，一切都通了。
+
+**洁净室是一个有 40 年历史的老办法：**
+
+**第 1 步：** 一个团队研究原作，只写下**它做什么**。不写代码，只写行为。
+
+**第 2 步：** 换另一个团队，只根据这份描述做新产品。**他们从不接触原始代码。**
+
+结果功能一样，却**不含**原作任何一行代码（[Clean-room design](https://en.wikipedia.org/wiki/Clean-room_design)）。
+
+PC 产业就是这么诞生的。80 年代初，Compaq 用这套办法复刻了 IBM 的 BIOS，成本约 **100 万美元**。这才有了其他品牌的「IBM 兼容机」。
+
+**法院也一再支持逆向工程：**
+
+- **1992 年，Sega v. Accolade。** Accolade 拆解了 Sega Genesis 游戏以制作兼容游戏。法院认为，当拆解代码是理解其工作原理的唯一途径时，可以构成合理使用（[Sega v. Accolade](https://en.wikipedia.org/wiki/Sega_v._Accolade)）。
+- **2000 年，Sony v. Connectix。** 索尼 0:3 败诉，最终发布的模拟器不含任何索尼代码。
+
+**但历史也有另一面：**
+
+2010—2011 年，黑客攻破 PS3 的安全机制并公开了根密钥。索尼起诉 George Hotz（geohot），2011 年 4 月双方和解，他同意停止破解索尼产品（[TechSpot](https://www.techspot.com/news/43246-sony-and-geohot-settle-over-ps3-hacking-lawsuit.html)）。
+
+**所以我诚实的看法是：**
+
+读一读你自己电脑上的应用、弄懂它，**那是学习**。
+
+根据行为、用你自己的代码复刻一个功能，**行业一直就是这么干的**。
+
+复制他们的代码、破解付费功能、公开别人反编译的源码——**那才是会吃官司的部分**。
+
+就连 REA 团队自己也说得很清楚：它用于**合法研究、教育、互操作性、软件保存，以及你自己拥有或获准检查的软件**（[Disclaimer](https://github.com/morluto/rea#disclaimer)）。
+
+**研究原作，交付自己的实现。** 这是本文一切内容的准则。
+
+<Figure src={legalLines.src} alt="逆向工程的法律时间线与边界：可以读取本机应用、按行为自写复刻、做安全研究与保存；不可以复制代码、破解付费功能、发布他人反编译源码" />
+
+<Divider />
+
+## 第二部分 · 安装
+
+> **03. 五分钟装好 REA**
+
+按顺序照做（[Get started](https://rea.tools/get-started/)）。
+
+**第 1 步 · 检查 Node.js**
+
+打开终端运行：
+
+```
+node -v
+npm -v
+```
+
+需要 Node **22.19+**、**24.11+** 或 **26+**。23 和 25 不受支持。
+
+如果版本太旧或提示「command not found」，安装 Node 24 LTS：
+
+**macOS（有 Homebrew）：**
+
+```
+brew install node
+```
+
+**macOS（没有 Homebrew）：**
+
+```
+curl -fsSL https://fnm.vercel.app/install | bash
+```
+
+关掉终端重新打开，然后：
+
+```
+fnm install 24
+fnm default 24
+```
+
+**Windows（PowerShell）：**
+
+```
+winget install OpenJS.NodeJS.LTS
+```
+
+询问时输入 **Y**。关掉 PowerShell 重新打开，运行 `node -v`。
+
+如果 Windows 之后提示「禁止运行脚本」，执行一次：
+
+```
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
+
+**第 2 步 · 准备一个智能体**
+
+我用的是 Claude Code，需要付费 Claude 套餐。配置页：[code.claude.com/docs/en/setup](https://code.claude.com/docs/en/setup)。Codex、Cursor、Gemini CLI、OpenCode 等也都可以。
+
+**第 3 步 · 运行 REA 安装**
+
+**最省事的办法：** 把下面这段贴进 Claude Code，让它全包了：
+
+```
+Install REA and connect it to this coding agent using npx rea-agents@latest setup. Show me the setup plan for approval, then verify the installation.
+```
+
+**或者自己手动运行：**
+
+```
+npx rea-agents@latest setup
+```
+
+**接下来会发生什么：**
+
+- npm 请求下载包，同意即可
+- REA 列出智能体清单，选 **Claude Code**
+- REA 展示它将要做出的每一项改动的计划。**在你批准之前，什么都不会改**，它还会备份现有配置
+- 它会添加 MCP 连接以及配套的调研技能
+
+安装过程还会推荐 **Hopper**（另一个读取程序的引擎）。在 Mac 上它会下载官方安装包并打开，选演示模式即可。这是可选项，现在可以先拒绝。
+
+**第 4 步 · 重启你的智能体**
+
+- 终端里的 Claude Code：退出后开一个新会话
+- 桌面应用（Claude Desktop、Cursor）：用 **⌘Q** 彻底退出，只关窗口不算
+
+**第 5 步 · 检查**
+
+```
+npx -y rea-agents@latest doctor --client claude_code --json
+```
+
+`doctor` 只检查、不改动任何东西。如果某项失败，它会告诉你下一步怎么办。
+
+想永久使用简短的 `rea` 命令：
+
+```
+npm install --global rea-agents
+rea --help
+```
+
+**完成后：** Claude Code 已经拥有 REA 工具。问它「你有哪些 REA 工具？」，它会列出来。
+
+<Figure src={installSteps.src} alt="安装 REA 的五个步骤：检查 Node、准备智能体、运行 setup、审核计划、doctor 验证" />
+
+<Divider />
+
+> **04. 两分钟完成第一次逆向**
+
+别一上来就啃大项目。REA 提供了官方练习应用（[First investigation](https://rea.tools/first-investigation/)）：一个小小的「Notes」应用，带一个 **Export notes** 按钮。你的任务：找出导出到底去了哪里。
+
+**把这段贴进 Claude Code：**
+
+```
+Download https://rea.tools/examples/notes-example.zip into a new example folder and unpack it. Use REA to find what happens when I click Export notes.
+```
+
+**然后再问：**
+
+```
+Show where notes.csv is written, which fields it contains, and the relevant files and lines.
+```
+
+你应该得到一次点击的完整路径：
+
+1. **页面**（`renderer.js`）处理按钮
+2. **桥接层**（`preload.js`）发送 `notes:export` 消息
+3. **主进程**（`main.js`）把含 `id` 与 `title` 的 `notes.csv` 写进你的下载目录
+
+> **恭喜，这就是逆向工程。**
+
+你刚刚在一个并非自己写的应用里追踪了一个功能，而且每一步都有证据。
+
+好玩的地方在于：你电脑上每个 Electron 应用都按同样方式工作，而且你知道它们在哪：
+
+- **Mac：** `/Applications/<App>.app/Contents/Resources/app.asar`（右键应用 → 显示包内容）
+- **Windows：** `C:\Users\<you>\AppData\Local\Programs\<App>\resources\app.asar`
+- **Linux：** 通常在 `/opt/<App>/resources/app.asar`
+
+甚至不用启动应用，直接在终端分析：
+
+```
+npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --json
+```
+
+**小技巧：** 在 Mac 上按住 Option 右键文件夹，选「拷贝为路径名」；或者直接把文件夹拖进终端。
+
+<Figure src={firstTrace.src} alt="一次点击的完整追踪：导出笔记→renderer.js→preload.js→main.js→notes.csv（下载目录，含 id 与 title）" />
+
+<Divider />
+
+> **05. 按你要读的目标加装引擎**
+
+桌面 JavaScript 应用不需要别的了。除此之外，按需装一个引擎：
+
+**程序与游戏：Ghidra**（免费，NSA 出品）
+
+需要 Ghidra 12.1.x 和 JDK 21 或更新版本。
+
+**macOS / Linux：**
+
+```
+export GHIDRA_INSTALL_DIR=/absolute/path/to/ghidra_12.1.4_PUBLIC
+export JAVA_HOME=/absolute/path/to/jdk-21
+npx -y rea-agents@latest doctor --provider ghidra --json
+npx rea-agents@latest setup
+```
+
+**Windows PowerShell：**
+
+```
+$env:GHIDRA_INSTALL_DIR = "C:/tools/ghidra_12.1.4_PUBLIC"
+$env:JAVA_HOME = "C:/tools/jdk-21"
+npx -y rea-agents@latest doctor --provider ghidra --json
+npx rea-agents@latest setup
+```
+
+Windows 支持仍是实验性的，且只读。
+
+**然后查看任意函数：**
+
+```
+npx -y rea-agents@latest function /absolute/path/to/program main --provider ghidra --json
+```
+
+**程序与游戏：Hopper**（Mac/Linux，商业软件，有演示版）
+
+再跑一次 setup，它会找到 Hopper 或提供安装；在 Mac 上首次启动时选演示模式或输入授权。
+
+**程序与游戏：IDA**（如果你已经买了）
+
+在 Windows 上可通过已有 IDA MCP 配置验证（[Get started](https://rea.tools/get-started/)）。
+
+> 「够多的人一直在催我更新 GhidraMCP，我就顺手把它适配了最新版 Ghidra，支持 headless 等改进，直接加载插件就能开始逆向。」—— [@lauriewired](https://x.com/lauriewired/status/2109018088872239310)
+
+**Android 应用：** 完整 JDK 17+ 与 jadx-headless-mcp 0.7.1（[Android guide](https://github.com/morluto/rea/blob/main/docs/android-analysis.md)）
+
+```
+export REA_JADX_MCP_JAR=/absolute/path/jadx-headless-mcp-0.7.1-all.jar
+rea inspect-android-package /path/App.apk
+```
+
+**网站：** 任意 Chrome 系浏览器
+
+**智能合约：** Linux x64
+
+**保持更新**（REA 几乎每天都有修复）：
+
+```
+rea update
+```
+
+或者 `npx rea-agents@latest setup`。卸载用 `rea uninstall`。
+
+**如果你的智能体看不到 REA：** 重启它，再跑一次 `doctor --client claude_code --json`。
+
+<Figure src={engines.src} alt="读什么就装什么：JavaScript/Electron 免安装、Ghidra 12.1.x + JDK 21、Hopper、IDA、JDK 17+ + JADX、Chrome 系浏览器、Linux x64；保持 rea update" />
+
+<Divider />
+
+## 第三部分 · 人们已经复刻出了什么
+
+> **06. Adobe、Office、TradingView 与游戏**
+
+**从这里开始就离谱了。**
+
+AI 不只是学会了读软件，人们已经在重建整个产品。
+
+- **Adobe**
+
+ArtCraft 用 Rust、在 Claude Opus 5.5 的帮助下，把七款 Adobe 应用做成了免费开源替代品：Photoshop、Illustrator、Premiere、Lightroom、After Effects、InDesign 和 Acrobat。
+
+> 「AI 现在被用来重做 Adobe 软件，一位开发者发布了七款免费开源应用，作为 Adobe 主力工具的洁净室替代品：PhotoCraft → Photoshop、VectorCraft → Illustrator、FilmCraft → Premiere Pro、LightCraft → Lightroom、EffectCraft → After Effects、DesignCraft → InDesign、PrintCraft → Acrobat Pro。用 Rust 开发，借助 Claude…」—— [@Pirat_Nation](https://x.com/Pirat_Nation/status/2108437553615425881)
+
+还记得洁净室吗？这就是。ArtCraft 称它们为洁净室重新实现，没有使用 Adobe 的源代码。目前还是早期 alpha，但确实存在，而且免费。
+
+- **Microsoft Office**
+
+接着他们盯上了 Office：WordCraft、GridCraft、DeckCraft，对应 Word、Excel 和 PowerPoint。
+
+> 「打造 Adobe 免费开源替代品的开发者现在开始做 Microsoft Office：WordCraft、GridCraft、DeckCraft。」—— [@Pirat_Nation](https://x.com/Pirat_Nation/status/2109358375209427301)
+
+- **TradingView**
+
+这个我最喜欢：把平台的行为画成地图，用 Opus 5.5 转成规格说明，再用自己的代码写图表引擎和回测器。
+
+> 「这是今天互联网上最危险的东西。REA 这个开源 MCP 让 AI 智能体把任何应用逆向到二进制层。我刚逆向了 TradingView……」—— [@RohOnChain](https://x.com/RohOnChain/status/2109347169316839434)
+
+一句老实话：做自己的终端没问题，**免费使用别人付费的指标不行**。自己做。
+
+- **游戏**
+
+AI 逆向工程最先爆发的领域。
+
+《超级马力欧 阳光》的原生 PC 移植：约 **365 智能体小时**、**17.3B tokens**，同时用了 Claude 和 Codex（[Repo](https://github.com/chasem-dev/sms-pc-port)）。
+
+> 「~365 智能体小时、17.3B tokens，提供《超级马力欧 阳光》GMSE01（美版 Rev 0）原生 PC 移植的进行中版本，目前仅支持 32 位、Windows + Linux，开源，同时用了 Claude 和 Codex。」—— [@chasemdev](https://x.com/chasemdev/status/2102957888477995067)
+
+PS1 游戏《Tomba!》如今通过静态重编译器跑在 PC 上。作者此前没有相关经验，用 Claude Code + Ghidra 折腾了约三周（[Write-up](https://1379.tech/i-built-a-ps1-static-recompiler-with-no-prior-experience-and-claude-code/)）。
+
+REA 官方博客上，一个人用 AI 智能体重建了一款东方系列游戏：**697 个函数，696 个精确匹配，约 12 天就能玩**（[The industrial revolution in reverse engineering](https://rea.tools/blog/touhou-reconstruction/)）。
+
+Kotaku 甚至报道过据称由 AI 辅助反编译而来的《光环》《GTA：罪恶都市》《辛普森一家：横冲直撞》浏览器版。这些都是非官方作品，很可能收到下架通知——正好对应上一章画的那条线（[Kotaku](https://kotaku.com/we-might-be-cooked-as-these-vibe-coded-web-browser-ports-of-halo-the-simpsons-hit-and-run-and-gta-vice-city-seem-to-work-perfectly-2000743300)）。
+
+**怎么复现上面任何一件事：** 挑一个你付费的工具或你拥有的游戏，问 REA 某个功能怎么实现，写出规格，再建自己的版本。提示词在第 10 节。
+
+<Figure src={rebuilt.src} alt="原版→免费复刻：Adobe 7 款应用→ArtCraft、Office→WordCraft/GridCraft/DeckCraft、TradingView→自建图表引擎与回测器、游戏→PC 移植与东方重建" />
+
+<Divider />
+
+## 第四部分 · 日常使用
+
+逆向工程最初是为兼容性、安全与软件保存而发明的。但下面是我在日常生活中会怎么用。
+
+> **07. 给新手**
+
+**1.「这个应用在我手机上到底在干什么？」**
+
+拿任意一个 Android 应用的 APK：你的券商、交易所，或者 Telegram 上那个「免费信号」应用。然后问：
+
+```
+Use REA on this APK. List every permission, every analytics or tracking SDK, and every domain the app talks to. Show the class and method for each finding.
+```
+
+官方验证案例：REA 拆开了 Aegis 验证器应用（3,077 个类），精确找出它如何生成 6 位登录验证码，并重建了它，重建版通过了全部 **133 个测试用例**（[Aegis case](https://rea.tools/showcase/aegis/)）。
+
+**2.「这个文件安全吗？」**
+
+逆向工程正是人们抓恶意软件的方式。之前流传一个假的 113 GB「GTA 6 构建版」时，有人把文件拆开，发现是假的且塞满了恶意软件。
+
+**3.「这个代币是骗局吗？」**
+
+大多数 memecoin 不公开源码。REA 能读原始合约字节码并还原函数（[EVM guide](https://github.com/morluto/rea/blob/main/docs/evm-bytecode.md)）：
+
+```
+rea inspect-evm-interface ./runtime.hex hex --json
+```
+
+**然后问：**
+
+```
+Use REA on this contract bytecode. List every function that can change state. Flag anything that looks like mint, blacklist, pause, fee change or owner-only transfer. Mark what is confirmed and what is inferred.
+```
+
+这里的函数名是从字节码猜出来的，所以看到红旗就当作「再深挖」。另外这条命令目前只在 Linux x64 上运行。
+
+**4.「我想要那个付费功能」**
+
+别破解它，自己复刻。问 REA 这个功能怎么实现，再让 Claude 基于公开数据和开源组件做个你自己的版本。
+
+<Figure src={everydayUse.src} alt="日常生活中怎么用 REA：手机应用查权限与追踪器、文件查恶意软件、代币查 mint/blacklist/owner-only、付费功能自己复刻而非破解" />
+
+<Divider />
+
+> **08. 给专业人士**
+
+REA 自带一套几乎没人知道的**引导式工作流**，内置在 MCP server 里（[Guided prompts](https://github.com/morluto/rea/blob/main/docs/mcp-prompts.md)）：
+
+- **`investigate_feature`**：从发现功能一路追到精确的函数
+- **`compare_application_versions`**：对比一个应用的两个版本，看更新究竟改了什么
+- **`verify_reconstruction`**：把你的复刻和保存下来的证据做比对
+- **`trace_crash`**：把一次崩溃和背后的代码路径关联起来
+- **`audit_residual_unknowns`**：列出仍未证实的部分
+- **`prepare_bounded_process_capture`**：在运行任何东西之前，规划一次安全、受限的运行时实验
+
+**专业闭环**是：调查 → 规格 → 构建 → 验证。
+
+```
+Use REA to investigate how [feature] works in [app]. Write SPEC.md: behavior, inputs, outputs, edge cases, no copied code. Then build it from SPEC.md in ./my-version, write tests from the observed behavior, and run them until they pass.
+```
+
+官方案例里能走到多远：
+
+- **DX-Ball**（1996）：REA 还原了声道平移函数并用 C 重写，通过了 **3,205** 个原始 x86 测试用例，复现了全部 **63** 个编译字节（[DX-Ball](https://rea.tools/showcase/dx-ball/)）。
+- **Notion**：REA 追踪了复制功能，从页面经 IPC 桥接一直到系统剪贴板（[Notion](https://rea.tools/showcase/notion/)）。
+
+东方重建案例里的经验，对认真做这件事的人特别有价值：
+
+- 给智能体清晰的目标和清晰的验收标准
+- 把笔记和检查脚本放进 git，让下一个会话能接着干
+- 把智能体的每一个解释都当作待验证的假设
+- **测试你的测试。** 一次坏掉的比对，曾让一个错误的函数蒙混过关
+
+安全圈已经有人规模化使用这套东西。一位研究者搭了条 AI 流水线：8 个 MCP server、300+ 工具，加上 Ghidra、radare2 和 Frida，他说靠漏洞赏金就回本了。
+
+**钱在哪：** 安全研究与漏洞赏金、把老软件迁到新系统、让不同工具互相打通，以及帮企业理解那些已经丢了源代码的软件。
+
+<Figure src={proLoop.src} alt="专业工作流：调查（investigate_feature）→ SPEC.md（只写行为不复制代码）→ 构建（./my-version）→ 验证（verify_reconstruction），重复直到测试通过" />
+
+<Divider />
+
+> **09. REA 做不到什么**
+
+**我想让你信任这篇文章，所以把真实限制也列出来：**
+
+- **它碰不到服务器。** 它只读你机器上的东西。跑在公司服务器上的代码从没发到你手里。它不会去黑银行或转账（[Why it can't hack your bank](https://rafaelroman.com/articles/ai-reverse-engineering-cant-hack-your-bank/)）。
+- **反编译的代码不是原始源码。** 它是重建结果，所以「验证」这一步很重要。
+- **难啃的目标依然难啃。** 去掉符号表的 C++ 二进制，比 Unity .NET 游戏难得多。
+- **你的智能体可能拒绝。** 某些固件和主机目标会触发模型的安全规则。
+- **商业工具需要真实授权。** REA 不会给你 IDA、Hopper 或 JEB 的许可证，破解版也不允许。
+
+<Figure src={realLimits.src} alt="真实边界：能读本机应用、有证据地追踪功能、复刻并验证、检查 APK/文件/合约；不能碰服务器或银行、给原始源码、让困难目标变简单、提供 IDA/Hopper 授权、REA 没有发币" />
+
+<Divider />
+
+> **10. 提示词包**
+
+存下来。装好 REA 后，下面每一条都能在 Claude Code 里直接用。
+
+**安装：**
+
+```
+Install REA and connect it to this coding agent using npx rea-agents@latest setup. Show me the setup plan for approval, then verify the installation.
+```
+
+**第一次测试：**
+
+```
+Download https://rea.tools/examples/notes-example.zip into a new example folder and unpack it. Use REA to find what happens when I click Export notes.
+```
+
+**万能条：**
+
+```
+Understand how search works in the Notes app, show me the evidence, and build a similar feature for my project.
+```
+
+**实时功能：**
+
+```
+Figure out how Discord shows who's typing in real time, show me the proof, and build something similar for my project.
+```
+
+**计算器：**
+
+```
+Use REA to inspect Windows Calculator's % button. Recover the rules after + and ×, then build a small calculator that uses both.
+```
+
+**游戏：**
+
+```
+Inspect the dinosaur game and build a version with adjustable speed.
+```
+
+**重建游戏：**
+
+```
+Reconstruct a game from its executable and test it against the original.
+```
+
+**克隆网站：**
+
+```
+Clone the rea.tools website.
+```
+
+**手机应用审计：**
+
+```
+Use REA on this APK. List every permission, every analytics or tracking SDK, and every domain the app talks to. Show the class and method for each finding.
+```
+
+**代币检查：**
+
+```
+Use REA on this contract bytecode. List every function that can change state. Flag anything that looks like mint, blacklist, pause, fee change or owner-only transfer. Mark what is confirmed and what is inferred.
+```
+
+**专业复刻：**
+
+```
+Use REA to investigate how [feature] works in [app]. Write SPEC.md: behavior, inputs, outputs, edge cases, no copied code. Then build it from SPEC.md in ./my-version, write tests from the observed behavior, and run them until they pass.
+```
+
+**更新改了什么：**
+
+```
+Use REA's compare_application_versions workflow on [old version] and [new version] of [app]. Tell me what actually changed, with evidence.
+```
+
+**你的一晚上流程**
+
+别只收藏，今晚就做：
+
+1. **安装** REA，用上面的安装提示词（5 分钟）
+2. **练习**官方 Notes 示例（2 分钟）
+3. **挑一个**你每天都在用的本机应用
+4. **问一个问题**，关于某个你很喜欢的功能
+5. **拿到规格**：它做什么，一步步来，还要有证据
+6. **在新文件夹里**按规格做出你的版本
+
+就这样。一个晚上，你再看待软件的方式就会不一样。
+
+<Divider />
+
+## 转变
+
+> **闭源过去意味着「你永远不会知道」→ 现在意味着「把证据给我看」。**
+
+> **REA 不是黑客工具。**
+
+> **它是给「不是你写的软件」用的阅读工具。**
+
+真正的 alpha 不是 10 万 stars，也不是那些刷屏的截图。
+
+真正的 alpha 是：你在别人应用里羡慕的每一个功能，现在都能搞明白：
+
+- 让 REA 找出功能与证据
+- 让 Claude 写规格并做出你的版本
+- 让测试证明它真的能跑
+
+**大多数人会继续为那些一个下午就能理解的功能付费。**
+
+**少数学会阅读软件的人，会造出自己想要的任何东西——完全免费。**
+
+**下次动手之前，记得收藏这门课程 [→ @0xCodila](https://x.com/0xCodila)。**
+
+<Callout type="note" title="来源与版权">
+- **原文标题**：Reverse Engineering: How to Get Anything for FREE With Most Dangerous Repo & Opus 5.5 (Full Course)
+- **原文作者**：0xCodila（[@0xCodila](https://x.com/0xCodila)）
+- **原始发布日期**：2026 年 10 月 12 日
+- **原文链接**：[x.com/0xCodila/status/2109623431763292649](https://x.com/0xCodila/status/2109623431763292649)（长文：[x.com/i/article/2109398658751856642](https://x.com/i/article/2109398658751856642)）
+- **译文说明**：本文由英文原文翻译整理，保留原文超链接与全部命令行；提示词已译为中文，10 张配图按原图重绘为中文版；文中转述的他人推文均附原帖链接。项目名、产品名、命令与数据以原文为准，如有错漏欢迎指正。
+- **合规提示**：原文第 3 节与第 9 节明确限定使用边界——仅用于合法研究、教育、互操作性、软件保存及自有或获准检查的软件；请勿复制他人代码、破解付费功能或传播他人反编译源码。译文忠实保留这些边界，仅作技术学习参考。
+</Callout>
