@@ -12,7 +12,7 @@ export async function GET(context: APIContext) {
   const entries = await getCollection('post');
 
   return rss({
-    title: "马钰的笔记",
+    title: "Fkem Zire 的笔记",
     description: "云计算、AI 应用、项目管理与职业复盘。",
     site: context.url.origin,
     items: entries.map((entry) => ({

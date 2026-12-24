@@ -10,7 +10,7 @@
 
 export const site = {
     name: "马钰",
-    latin: "MA YU",
+    latin: "Fkem Zire",
     role: "产品研发经理",
     roleEn: "Product & R&D Manager",
     email: "fkemzi@gmail.com",
@@ -29,8 +29,9 @@ export const hero = {
     headlineBottomLead: "也负责",
     headlineAccent: "按期交付",
     headlineTail: "。",
+    // 允许内联 <span class="hl-*"> 高亮关键词（首页用 set:html 渲染）
     intro:
-        "我是马钰，产品研发经理，十年 IT 行业经验。2024 至 2026 年在上海佑瞻负责 CMP 多云管理与 AI 应用两条产品线，从零组建研发团队，并交付多个政企云项目；此前在医疗信息化行业担任项目经理与技术经理。",
+        '我是马钰，产品研发经理，十年 IT 行业经验。2024 至 2026 年在上海佑瞻负责 <span class="hl-blue">CMP 多云管理</span>与 <span class="hl-clay">AI 应用</span>两条产品线，<span class="hl-ink">从零组建研发团队</span>，并交付多个政企云项目；此前在医疗信息化行业担任项目经理与技术经理。',
     footnote: "职业路径：品牌营销 → 医疗信息化 → 云计算与 AI。",
     fieldNote: {
         label: "FIELD NOTE / 工作手记",

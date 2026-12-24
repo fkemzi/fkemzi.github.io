@@ -40,18 +40,21 @@ const totalTags = new Set(allPosts.flatMap((p) => p.data.tags)).size;
                 <article class="b-card card-identity reveal" style="--d:0ms">
                     <div class="card-label mono">
                         <span>01 / 身份 IDENTITY</span>
-                        <span>{site.latin}</span>
+                        <span>HEFEI · CN</span>
                     </div>
                     <div class="identity-scene">
                         <div class="identity-pattern" aria-hidden="true"></div>
                         <div class="identity-name">
                             <p class="mono identity-role">{site.role} / {site.roleEn}</p>
-                            <p class="identity-big" aria-hidden="true">马钰</p>
+                            <p class="identity-big">
+                                <span class="identity-en">Fkem Zire</span>
+                                <span class="identity-cn">马钰</span>
+                            </p>
                         </div>
                         <div class="identity-art">
                             <HeroConsole />
                         </div>
-                        <span class="identity-stamp mono" aria-hidden="true">MY / 26</span>
+                        <span class="identity-stamp mono" aria-hidden="true">FZ / 26</span>
                     </div>
                     <p class="identity-footnote">{hero.footnote}</p>
                 </article>
@@ -67,7 +70,7 @@ const totalTags = new Set(allPosts.flatMap((p) => p.data.tags)).size;
                             {hero.headlineTop}<br />
                             {hero.headlineBottomLead}<span class="accent-word">{hero.headlineAccent}</span>{hero.headlineTail}
                         </h1>
-                        <p class="statement-lead">{hero.intro}</p>
+                        <p class="statement-lead" set:html={hero.intro} />
                         <div class="statement-actions">
                             <a class="btn btn-primary" href="#work">查看精选项目 <span class="arrow" aria-hidden="true">↓</span></a>
                             <a class="btn btn-ghost" href="#contact">聊聊机会 <span class="arrow" aria-hidden="true">↗</span></a>

@@ -12,8 +12,8 @@ interface Props {
 }
 
 const {
-    title = "马钰 — 产品研发经理",
-    description = "马钰的笔记：云计算、AI 应用、项目管理与职业复盘。",
+    title = "Fkem Zire 马钰 — 产品研发经理",
+    description = "Fkem Zire（马钰）的笔记：云计算、AI 应用、项目管理与职业复盘。",
     type = "website",
     image,
 } = Astro.props;
@@ -76,7 +76,7 @@ const isOnCurrentPath = (path: string) => {
         <link
             rel="alternate"
             type="application/rss+xml"
-            title="马钰的笔记"
+            title="Fkem Zire 的笔记"
             href={new URL("feed.xml", Astro.url.origin)}
         />
         <script is:inline>
@@ -108,9 +108,9 @@ const isOnCurrentPath = (path: string) => {
     </head>
     <body class="overflow-x-hidden">
         <nav class="px-4 sm:px-5 py-4 sm:py-5 flex justify-between items-center sticky top-0 z-40 bg-background/80 backdrop-blur-md max-w-[75rem] mx-auto">
-            <a href="/" class="flex items-center gap-2" aria-label="马钰 — 返回作品集首页">
-                <span class="inline-grid h-7 w-7 place-items-center rounded-lg bg-primary text-[13px] font-bold text-primary-foreground">M</span>
-                <span class="font-bold text-lg tracking-tight">马钰</span>
+            <a href="/" class="flex items-center gap-2" aria-label="Fkem Zire 马钰 — 返回作品集首页">
+                <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path class="fill-[#2a43e0] dark:fill-[#c7d2ff]" d="M4.6 7h4l-1 10h-4z"/><path class="fill-[#f1b03a]" d="M11.6 3h4l-1 18h-4z"/><path class="fill-[#e48765]" d="M18.6 7h4l-1 10h-4z"/></svg>
+                <span class="font-bold text-lg tracking-tight whitespace-nowrap">Fkem Zire <span class="font-normal text-muted-foreground">马钰</span></span>
             </a>
 
             <ul class="hidden md:flex items-center gap-4">

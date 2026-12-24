@@ -11,9 +11,15 @@ const links = [
 
 <header class="pf-nav" id="top">
     <div class="pf-nav-inner">
-        <a class="brand-pill" href="/#top" aria-label={`${site.name} — 回到顶部`}>
-            <span class="brand-mark" aria-hidden="true">M</span>
-            <span class="brand-name">{site.name}</span>
+        <a class="brand-pill" href="/#top" aria-label={`${site.latin} ${site.name} — 回到顶部`}>
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false">
+                    <path class="bm-1" d="M4.6 7h4l-1 10h-4z" />
+                    <path class="bm-2" d="M11.6 3h4l-1 18h-4z" />
+                    <path class="bm-3" d="M18.6 7h4l-1 10h-4z" />
+                </svg>
+            </span>
+            <span class="brand-name">{site.latin}<span class="brand-cn">{site.name}</span></span>
             <span class="brand-div" aria-hidden="true"></span>
             <span class="brand-role">{site.role}</span>
         </a>
